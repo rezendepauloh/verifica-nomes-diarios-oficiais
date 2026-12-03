@@ -1,5 +1,8 @@
 # 🎨 Interface Streamlit, Tema Escuro e Componentes Modulares
 
+<!-- doc-ref: src/components/pagination.py::paginate_items -->
+<!-- doc-ref: src/config.py::get_concurso_slug -->
+
 Este documento descreve a organização da camada de interface do usuário (UI) construída com **Streamlit** em `app.py`, `src/tabs/` e `src/components/`.
 
 ---

@@ -3,6 +3,7 @@
 Barreira Automática de Documentação ("Docs as Code").
 Garante sincronia contínua entre código-fonte, testes, .env-example e documentação (README.md, AGENTS.md, Docs/).
 """
+import ast
 import re
 import unittest
 from pathlib import Path
@@ -13,6 +14,7 @@ README_PATH = ROOT_DIR / "README.md"
 AGENTS_PATH = ROOT_DIR / "AGENTS.md"
 TESTS_DOC_PATH = DOCS_DIR / "testes" / "suite_de_testes_automatizados.md"
 ENV_EXAMPLE_PATH = ROOT_DIR / ".env-example"
+CLI_SCRIPT_PATH = ROOT_DIR / "00-iniciar.sh"
 
 # Variáveis de ambiente de sistema/bibliotecas que não pertencem ao .env-example
 IGNORED_ENV_VARS = {
@@ -183,4 +185,107 @@ class TestDocsGovernance(unittest.TestCase):
             sorted(missing_vars),
             [],
             f"Variáveis de ambiente lidas no código mas ausentes em .env-example: {sorted(missing_vars)}",
+        )
+
+    @staticmethod
+    def _python_symbol_exists(py_path: Path, symbol: str) -> bool:
+        """Valida via AST se um símbolo (função, classe, Classe.metodo ou constante) existe em um arquivo .py."""
+        tree = ast.parse(py_path.read_text(encoding="utf-8"), filename=str(py_path))
+        parts = symbol.split(".")
+
+        def _find_in_body(body, target_name: str):
+            for node in body:
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                    if node.name == target_name:
+                        return node
+                elif isinstance(node, ast.Assign):
+                    for t in node.targets:
+                        if isinstance(t, ast.Name) and t.id == target_name:
+                            return node
+                elif isinstance(node, ast.AnnAssign):
+                    if isinstance(node.target, ast.Name) and node.target.id == target_name:
+                        return node
+            return None
+
+        current_body = tree.body
+        for idx, part in enumerate(parts):
+            found = _find_in_body(current_body, part)
+            if found is None:
+                return False
+            if idx < len(parts) - 1:
+                if not hasattr(found, "body"):
+                    return False
+                current_body = found.body
+        return True
+
+    @staticmethod
+    def _generic_symbol_exists(file_path: Path, symbol: str) -> bool:
+        """Valida via regex se um símbolo existe em scripts Bash, Rust ou outras linguagens."""
+        content = file_path.read_text(encoding="utf-8")
+        esc = re.escape(symbol)
+        if file_path.suffix == ".sh":
+            pattern = rf"(?:^\s*(?:function\s+)?{esc}\s*\(\)|^\s*{esc}=)"
+        else:
+            pattern = rf"\b(?:fn|struct|enum|trait|const|type|def|class|function)\s+{esc}\b"
+        return re.search(pattern, content, flags=re.MULTILINE) is not None
+
+    def test_doc_ref_markers_point_to_existing_files_and_symbols(self):
+        """Toda marcação <!-- doc-ref: caminho/arquivo::simbolo --> nos Markdowns deve apontar para arquivo e símbolo reais."""
+        md_files = [README_PATH, AGENTS_PATH] + sorted(DOCS_DIR.rglob("*.md"))
+        doc_ref_pattern = re.compile(r"<!--\s*doc-ref:\s*([^\s>]+)\s*-->")
+        broken_refs = []
+        total_refs = 0
+
+        for md_file in md_files:
+            content = _strip_fenced_code_blocks(md_file.read_text(encoding="utf-8"))
+            content = re.sub(r"`[^`\n]+`", "", content)
+            for match in doc_ref_pattern.finditer(content):
+                total_refs += 1
+                ref = match.group(1).strip()
+                if "::" in ref:
+                    rel_path_str, symbol = ref.split("::", 1)
+                else:
+                    rel_path_str, symbol = ref, None
+
+                target_file = ROOT_DIR / rel_path_str
+                if not target_file.exists():
+                    broken_refs.append(f"{md_file.relative_to(ROOT_DIR)} -> arquivo ausente: {rel_path_str}")
+                    continue
+
+                if symbol:
+                    if target_file.suffix == ".py":
+                        exists = self._python_symbol_exists(target_file, symbol)
+                    else:
+                        exists = self._generic_symbol_exists(target_file, symbol)
+                    if not exists:
+                        broken_refs.append(f"{md_file.relative_to(ROOT_DIR)} -> símbolo ausente: {ref}")
+
+        self.assertGreater(total_refs, 0, "Nenhuma marcação <!-- doc-ref: ... --> encontrada na documentação.")
+        self.assertEqual(
+            broken_refs,
+            [],
+            "Referências doc-ref quebradas encontradas:\n" + "\n".join(broken_refs),
+        )
+
+    def test_cli_flags_documented_in_readme(self):
+        """Toda flag CLI (--flag) do orquestrador 00-iniciar.sh deve estar documentada no README.md."""
+        self.assertTrue(CLI_SCRIPT_PATH.exists(), "00-iniciar.sh não encontrado na raiz.")
+        cli_text = CLI_SCRIPT_PATH.read_text(encoding="utf-8")
+        readme_text = README_PATH.read_text(encoding="utf-8")
+
+        # Extrai flags --nome declaradas nos padrões de case do CLI (ex: --start|-s|--run))
+        case_flags = set()
+        for line in cli_text.splitlines():
+            stripped = line.strip()
+            if stripped.startswith("--") and stripped.endswith(")"):
+                for token in stripped[:-1].split("|"):
+                    token = token.strip()
+                    if token.startswith("--"):
+                        case_flags.add(token)
+
+        missing_flags = sorted(flag for flag in case_flags if flag not in readme_text)
+        self.assertEqual(
+            missing_flags,
+            [],
+            f"Flags CLI de 00-iniciar.sh ausentes no README.md: {missing_flags}",
         )

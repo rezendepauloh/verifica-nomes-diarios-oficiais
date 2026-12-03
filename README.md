@@ -146,10 +146,17 @@ docker compose up -d --build
 ```
 Acesse o painel web em: `http://127.0.0.1:8504` (ou `http://localhost:8504`).
 
-### 🛠️ 3. CLI Unificado (Linux/WSL & Deploy Homelab)
+### 🛠️ 3. CLI Unificado (`00-iniciar.sh`)
 ```bash
-./00-iniciar.sh             # Menu interativo (Docker, Logs, Testes e Deploy Homelab/Dockge)
-./00-iniciar.sh --test      # Executa a suíte completa de testes automatizados
+./00-iniciar.sh               # Menu interativo (Docker, Logs, Testes e Deploy Homelab/Dockge)
+./00-iniciar.sh --start       # Inicia a aplicação Streamlit via Docker (aliases: -s, --run)
+./00-iniciar.sh --scan        # Dispara uma varredura manual via container
+./00-iniciar.sh --logs        # Exibe os logs em tempo real do container (alias: -l)
+./00-iniciar.sh --rebuild     # Reconstrói a imagem Docker sem cache (alias: -r)
+./00-iniciar.sh --down        # Para e remove os containers (alias: --stop)
+./00-iniciar.sh --deploy      # Executa deploy no Homelab / Mini PC via Dockge (alias: -dp)
+./00-iniciar.sh --test        # Executa a suíte completa de testes automatizados (alias: -t)
+./00-iniciar.sh --help        # Exibe a ajuda completa da CLI (alias: -h)
 ```
 
 ### 🧪 4. Executar a Suíte de Testes Automatizados

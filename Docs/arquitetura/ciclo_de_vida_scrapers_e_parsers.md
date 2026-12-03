@@ -1,5 +1,10 @@
 # ⚙️ Ciclo de Vida dos Scrapers, Parsers e Segurança de Entrada
 
+<!-- doc-ref: src/scrapers/engine.py::AVAILABLE_SCRAPERS -->
+<!-- doc-ref: src/scrapers/engine.py::safe_download -->
+<!-- doc-ref: src/editais/updater.py::fetch_cebraspe_documents -->
+<!-- doc-ref: src/editais/updater.py::fetch_fapec_documents -->
+
 Este documento detalha o fluxo técnico de coleta de dados em diários oficiais (`src/scrapers/engine.py`) e de extração de documentos PDF de concursos (`src/editais/`).
 
 ---

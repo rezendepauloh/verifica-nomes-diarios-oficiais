@@ -1,5 +1,9 @@
 # 📡 Monitoramento de Diários Oficiais, Cron e WhatsApp (CallMeBot)
 
+<!-- doc-ref: src/notifications/callmebot.py::send_whatsapp_message -->
+<!-- doc-ref: src/editais/notifications.py::check_and_notify_cronograma_deadlines -->
+<!-- doc-ref: src/scheduler/engine.py::calculate_next_run -->
+
 Este guia documenta como cadastrar nomes e fontes monitoradas, configurar o agendamento automático de varreduras e ativar notificações instantâneas via **WhatsApp (CallMeBot)** — tanto para ocorrências em diários oficiais quanto para alertas de prazos de concursos.
 
 ---

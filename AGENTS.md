@@ -128,12 +128,13 @@ Antes de concluir qualquer resposta onde houve alteração de código ou configu
 3. **Reiniciar o Container Docker (quando houver alterações em execução)**:
    - Execute `docker restart verifica-diarios-app` para aplicar as modificações no ambiente local ativo em `http://localhost:8504`.
 4. **Manter a Documentação Sincronizada ("Docs as Code")**:
-   - A suíte inclui a barreira automática `tests/unit/test_docs_governance.py`, que falha imediatamente caso existam documentos órfãos em `Docs/`, módulos/scripts/testes não listados em `README.md`/`AGENTS.md`/`Docs/testes/suite_de_testes_automatizados.md`, links Markdown relativos quebrados, arquivos em `Docs/` sem `# H1` ou variáveis de ambiente ausentes no `.env-example`.
+   - A suíte inclui a barreira automática `tests/unit/test_docs_governance.py`, que falha imediatamente caso existam documentos órfãos em `Docs/`, módulos/scripts/testes não listados em `README.md`/`AGENTS.md`/`Docs/testes/suite_de_testes_automatizados.md`, links Markdown relativos quebrados, arquivos em `Docs/` sem `# H1`, variáveis de ambiente ausentes no `.env-example`, referências `<!-- doc-ref: caminho/arquivo::simbolo -->` quebradas (validadas via AST/regex) ou flags CLI (`--flag`) de `00-iniciar.sh` não documentadas no `README.md`.
 
 ### ✅ Definition of Done (DoD)
 Antes de encerrar qualquer tarefa de alteração no repositório, confirme obrigatoriamente:
 - [ ] **Permissões executáveis**: novos scripts `.sh` criados possuem `chmod +x` quando aplicável.
 - [ ] **Suíte de testes verde**: `pytest tests/ -v` executado com **0 falhas e 0 erros** (incluindo SecOps e `test_docs_governance.py`).
+- [ ] **Sincronia de guias (`doc-ref`)**: se `git diff` alterou comportamento visível, verifique `rg 'doc-ref:' Docs/` e atualize os guias impactados.
 - [ ] **Conferência de workspace**: revisão de `git status -sb` e `git diff --stat`.
 - [ ] **Controle de versão manual**: **nunca executar `git commit` nem `git push` automaticamente** — sempre aguardar solicitação explícita do usuário.
 
