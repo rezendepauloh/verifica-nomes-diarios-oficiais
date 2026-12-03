@@ -24,42 +24,54 @@ O **Verifica Nomes em Diários Oficiais & Central de Editais de Concursos** é u
 ```text
 .
 ├── app.py                      # Ponto de entrada Streamlit (navegação entre abas)
+├── 00-iniciar.sh               # CLI unificado Linux/WSL (Docker, Testes e Deploy Homelab)
+├── 00-iniciar.cmd              # Script de inicialização rápida Windows
+├── .env-example                # Template documentado de todas as variáveis de ambiente
+├── Docs/                       # Central unificada de documentação técnica (indexada em Docs/README.md)
 ├── src/
 │   ├── config.py               # Constantes globais, caminhos (DB_PATH, EDITAIS_DIR) e variáveis de ambiente
 │   ├── security.py             # Guardas Fail-Closed, anti-SSRF, anti-Path Traversal, anti-Zip-Bomb, Auth e Rate Limiting
 │   ├── logger.py               # Configuração unificada do loguru com logs coloridos e rotação
 │   ├── terminal.py             # Helpers de saída colorida ANSI para o terminal
+│   ├── run_scan.py             # Executor CLI de varreduras em diários oficiais
+│   ├── setup_pdfjs.py          # Instalador local seguro do visualizador Mozilla PDF.js
 │   ├── components/             # Componentes modulares reutilizáveis de interface
 │   │   ├── header.py           # Cabeçalho com status, relógio e tema
 │   │   ├── sidebar.py          # Barra lateral com filtros contextuais para cada sub-aba
 │   │   ├── subtabs.py          # Renderizador estilizado de sub-abas internas
 │   │   ├── metric_cards.py     # Cards de estatísticas
-│   │   └── pagination.py       # Controle de paginação com seletor de itens por página
+│   │   ├── metrics.py          # Cálculo e agregação de métricas dos dashboards
+│   │   ├── pagination.py       # Controle de paginação com seletor de itens por página
+│   │   ├── scan_control.py     # Controles de disparo manual e acompanhamento de varreduras
+│   │   └── details_modal.py    # Modal de inspeção detalhada de ocorrências
 │   ├── database/               # Camada de persistência SQLite
 │   │   ├── db.py               # Schemas DDL, migrações defensivas e queries CRUD
 │   │   └── __init__.py         # Exportação pública das funções do banco
 │   ├── scrapers/               # Motores de busca em diários oficiais
 │   │   └── engine.py           # Download seguro, limpeza de texto e scrapers específicos
 │   ├── notifications/          # Notificações externas
-│   │   └── whatsapp.py         # Formatação de mensagens e integração com CallMeBot API
+│   │   └── callmebot.py        # Formatação de mensagens, digest e integração com CallMeBot API
 │   ├── scheduler/              # Agendamento em segundo plano
-│   │   └── cron.py             # Cálculo de próxima execução e runner do scanner
+│   │   └── engine.py           # Cálculo de próxima execução e runner do scanner
 │   ├── editais/                # Módulo da Central de Editais e Concursos
 │   │   ├── pdf_parser.py       # Extração de páginas, texto e tabelas via pdfplumber
 │   │   ├── extractor_local.py  # Regex/heurísticas para cronograma e edital verticalizado
 │   │   ├── extractor_ai.py     # Refinamento opcional com Google Gemini API
 │   │   ├── calendar_utils.py   # Gerador RFC-5545 (.ics), fatiamento semântico e status
-│   │   └── updater.py          # Robô de retificações (Cebraspe API, FAPEC scraper, merge semântico)
+│   │   ├── notifications.py    # Alertas automáticos de prazos de cronograma via WhatsApp
+│   │   └── updater.py          # Robô de retificações (Cebraspe API, FAPEC/UFMS scrapers, merge semântico)
 │   └── tabs/                   # Telas principais renderizadas pelo Streamlit
 │       ├── dashboard.py        # Dashboard de ocorrências e diários oficiais
 │       ├── editais.py          # Aba da Central de Editais & Concursos
-│       └── configuracoes.py    # Gerenciamento de nomes, fontes, horários e WhatsApp
+│       └── configuracoes.py    # Gerenciamento de nomes, fontes, horários, WhatsApp e Alertas de Concursos
 ├── tests/                      # Suíte de Testes Automatizados (pytest)
 │   ├── conftest.py             # Fixtures compartilhadas e setup de ambiente
-│   ├── test_helpers.py         # Mocks e utilitários de asserção
+│   ├── test_helpers.py         # Mocks portáveis (offline/sandbox) e utilitários de asserção
 │   ├── run_all.py              # Runner de testes standalone
-│   ├── unit/                   # Testes unitários de banco, extratores, scrapers, segurança e agendamento
+│   ├── unit/                   # Testes unitários, SecOps e governança Docs as Code
+│   │   ├── test_core_utils.py  # Utilitários centrais (config.py e terminal.py)
 │   │   ├── test_database.py
+│   │   ├── test_docs_governance.py # Barreira automática Docs as Code (índices, links, H1, .env-example)
 │   │   ├── test_editais.py     # Testes de CRUD, retificações, parsers de bancas e .ics
 │   │   ├── test_notifications.py
 │   │   ├── test_pagination.py
@@ -74,7 +86,8 @@ O **Verifica Nomes em Diários Oficiais & Central de Editais de Concursos** é u
 ├── assets/                     # Folhas de estilo CSS personalizadas
 │   └── css/styles.css
 ├── Dockerfile                  # Imagem Docker da aplicação
-└── docker-compose.yml          # Orquestração do container verifica-diarios-app
+├── docker-compose.yml          # Orquestração local do container verifica-diarios-app
+└── docker-compose.server.yml   # Orquestração para deploy no Homelab / Mini PC (Dockge)
 ```
 
 ---
@@ -114,8 +127,15 @@ Antes de concluir qualquer resposta onde houve alteração de código ou configu
    - **Nenhuma alteração deve ser finalizada com testes falhando.**
 3. **Reiniciar o Container Docker (quando houver alterações em execução)**:
    - Execute `docker restart verifica-diarios-app` para aplicar as modificações no ambiente local ativo em `http://localhost:8504`.
-4. **Manter a Documentação Sincronizada**:
-   - Se novos fluxos ou comportamentos forem estabelecidos, atualize o `README.md` e este documento `AGENTS.md`.
+4. **Manter a Documentação Sincronizada ("Docs as Code")**:
+   - A suíte inclui a barreira automática `tests/unit/test_docs_governance.py`, que falha imediatamente caso existam documentos órfãos em `Docs/`, módulos/scripts/testes não listados em `README.md`/`AGENTS.md`/`Docs/testes/suite_de_testes_automatizados.md`, links Markdown relativos quebrados, arquivos em `Docs/` sem `# H1` ou variáveis de ambiente ausentes no `.env-example`.
+
+### ✅ Definition of Done (DoD)
+Antes de encerrar qualquer tarefa de alteração no repositório, confirme obrigatoriamente:
+- [ ] **Permissões executáveis**: novos scripts `.sh` criados possuem `chmod +x` quando aplicável.
+- [ ] **Suíte de testes verde**: `pytest tests/ -v` executado com **0 falhas e 0 erros** (incluindo SecOps e `test_docs_governance.py`).
+- [ ] **Conferência de workspace**: revisão de `git status -sb` e `git diff --stat`.
+- [ ] **Controle de versão manual**: **nunca executar `git commit` nem `git push` automaticamente** — sempre aguardar solicitação explícita do usuário.
 
 ---
 

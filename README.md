@@ -29,9 +29,14 @@ O repositório conta com uma central de documentação rica e modular no diretó
 - 📖 **[Central de Editais e Planejamento de Concursos](Docs/guias/central_editais_e_concursos.md)**: Manual de cadastro, verticalização e visualizador de PDFs.
 - 📅 **[Cronograma & Integração com Google Agenda](Docs/guias/cronograma_e_google_agenda.md)**: Fatiamento de períodos, padrão de títulos e exportação `.ics`.
 - 🤖 **[Robô de Retificações & Bancas](Docs/guias/retificacoes_e_robos_de_bancas.md)**: Funcionamento das APIs, scrapers e mesclagem não-destrutiva de dados.
+- 📡 **[Monitoramento de Diários, Cron & WhatsApp](Docs/guias/monitoramento_diarios_e_whatsapp.md)**: Nomes monitorados, agendamento cron e alertas CallMeBot.
+- 🚀 **[Deploy no Homelab / Mini PC (Dockge)](Docs/guias/deploy_homelab_e_dockge.md)**: Fluxo automatizado de deploy via Docker Compose e Dockge.
+- 🧹 **[Limpeza de URLs Processadas](Docs/guias/limpeza_processed_urls.md)**: Reset do cache `processed_urls` no SQLite via Docker ou localmente.
 - 🏛️ **[Estrutura de Slugs & Uploads](Docs/arquitetura/estrutura_de_diretorios_slugs.md)**: Armazenamento em `uploads/editais/{slug}/` e nomes amigáveis de arquivos.
 - 🏛️ **[Modelagem do Banco de Dados](Docs/arquitetura/modelagem_banco_de_dados.md)**: Schemas das tabelas SQLite e histórico de documentos.
-- 🧪 **[Suíte de Testes Automatizados](Docs/testes/suite_de_testes_automatizados.md)**: Guia de execução dos testes com pytest.
+- 🎨 **[Interface Streamlit & Componentes](Docs/arquitetura/interface_streamlit_e_components.md)**: Tema escuro, abas principais e componentes HTML isolados.
+- ⚙️ **[Ciclo de Vida de Scrapers & Parsers](Docs/arquitetura/ciclo_de_vida_scrapers_e_parsers.md)**: Motores de raspagem, segurança de entrada e pipeline de PDFs.
+- 🧪 **[Suíte de Testes Automatizados](Docs/testes/suite_de_testes_automatizados.md)**: Guia de execução dos testes com pytest e governança Docs as Code.
 - 🚨 **[Registro da Issue #1 (Google Agenda)](Docs/issues/convidados_google_agenda.md)**: Documentação técnica da pendência de convidados via `.ics`.
 - 🤖 **[Diretrizes para Agentes de IA (AGENTS.md)](AGENTS.md)**: Protocolo de engenharia e regras de desenvolvimento autônomo.
 
@@ -47,6 +52,7 @@ O repositório conta com uma central de documentação rica e modular no diretó
 ├── 00-iniciar.cmd              # Script de inicialização rápida para Windows
 ├── Dockerfile                  # Imagem Docker endurecida (non-root appuser, Fail-Closed PORT)
 ├── docker-compose.yml          # Orquestrador local com bind restrito (127.0.0.1:${PORT}:${PORT})
+├── docker-compose.server.yml   # Orquestrador para deploy no Homelab / Mini PC (Dockge)
 ├── data/
 │   └── results.db              # Banco de dados SQLite persistente (permissão 0600)
 ├── uploads/
@@ -54,26 +60,31 @@ O repositório conta com uma central de documentação rica e modular no diretó
 │       └── {slug_concurso}/    # Editais originais e retificações organizados por concurso
 ├── assets/
 │   └── css/styles.css          # Folhas de estilo personalizadas (Tema escuro)
-├── tests/                      # Suíte de testes automatizados (pytest + auditoria contínua SecOps)
+├── tests/                      # Suíte de testes automatizados (pytest + SecOps + Docs as Code)
 │   ├── conftest.py             # Fixtures e isolamento de banco temporário
+│   ├── test_helpers.py         # Mocks universais portáveis para execução offline/sandbox
 │   ├── run_all.py              # Runner de testes standalone colorido
-│   ├── unit/                   # Testes unitários (segurança, editais, banco, scrapers, scheduler)
+│   ├── unit/                   # Testes unitários (segurança, governança docs, core, editais, banco, scrapers, scheduler)
 │   └── integration/            # Testes de integração de fluxo
 └── src/
     ├── config.py               # Constantes, timezone, slugs validados e diretórios
     ├── security.py             # Núcleo SecOps (Fail-Closed, SSRF, Zip-Bomb, Path Traversal, Auth/RateLimit)
     ├── logger.py               # Logging centralizado com loguru
     ├── terminal.py             # Utilitários de saída colorida ANSI
+    ├── run_scan.py             # Executor CLI de varreduras em diários oficiais
+    ├── setup_pdfjs.py          # Instalador local seguro do visualizador Mozilla PDF.js
+    ├── components/             # Componentes modulares (header, sidebar, subtabs, metric_cards, metrics, pagination, scan_control, details_modal)
     ├── database/               # Camada SQLite (CRUD de ocorrências, nomes e editais)
-    ├── scrapers/               # Motores de busca nos diários oficiais (DOU, DO-MS, etc.)
-    ├── notifications/          # Integração com WhatsApp (CallMeBot)
-    ├── scheduler/              # Agendador cron autônomo em segundo plano
+    ├── scrapers/               # Motores de busca nos diários oficiais (DOU, DO-MS, IFMS, MPMS, etc.)
+    ├── notifications/          # Integração com WhatsApp (callmebot.py)
+    ├── scheduler/              # Agendador cron autônomo em segundo plano (engine.py)
     ├── editais/                # Módulo da Central de Editais
     │   ├── pdf_parser.py       # Extração de textos e tabelas via pdfplumber
     │   ├── extractor_local.py  # Regex e heurísticas para cronograma e verticalizado
     │   ├── extractor_ai.py     # Refinamento opcional com Gemini IA
     │   ├── calendar_utils.py   # Gerador .ics RFC-5545 e status dinâmico
-    │   └── updater.py          # Robô Cebraspe (API), FAPEC (scraper) e merge
+    │   ├── notifications.py    # Alertas automáticos de prazos de cronograma via WhatsApp
+    │   └── updater.py          # Robô Cebraspe (API), FAPEC/UFMS (scrapers) e merge
     └── tabs/                   # Telas Streamlit (dashboard, editais, configuracoes)
 ```
 

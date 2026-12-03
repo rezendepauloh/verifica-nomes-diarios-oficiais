@@ -28,14 +28,18 @@ pytest tests/unit/test_editais.py -v
 ```text
 tests/
 ├── conftest.py                   # Setup do banco de dados de testes isolado
-├── test_helpers.py               # Utilitários de mock
+├── test_helpers.py               # Utilitários de mock portáveis (offline/sandbox)
+├── run_all.py                    # Runner de testes standalone
 ├── unit/
+│   ├── test_core_utils.py        # Utilitários centrais (config.py e terminal.py)
 │   ├── test_database.py          # Testes de persistência SQLite, nomes e ocorrências
-│   ├── test_editais.py           # CRUD de editais, retificações, parsers Cebraspe/FAPEC e .ics
+│   ├── test_docs_governance.py   # Barreira automática Docs as Code (índices, links, H1, .env-example)
+│   ├── test_editais.py           # CRUD de editais, retificações, parsers Cebraspe/FAPEC/UFMS e .ics
 │   ├── test_notifications.py     # Mensagens de alerta e CallMeBot WhatsApp
 │   ├── test_pagination.py        # Algoritmo de paginação e seletores de itens
 │   ├── test_scheduler.py         # Cálculos de agendamento cron e fusos horários
-│   └── test_scrapers.py          # Motores de busca em diários oficiais
+│   ├── test_scrapers.py          # Motores de busca em diários oficiais
+│   └── test_security.py          # Auditoria contínua SecOps (segredos, Fail-Closed, SSRF, Auth)
 └── integration/
     └── test_scan_flow.py         # Fluxo completo de varredura e notificação
 ```

@@ -13,7 +13,65 @@ from unittest.mock import MagicMock
 
 def _is_installed(pkg_name: str) -> bool:
     """Verifica se um pacote está instalado sem emitir avisos de import estático para o LSP da IDE."""
-    return importlib.util.find_spec(pkg_name) is not None
+    if pkg_name in sys.modules and getattr(sys.modules[pkg_name], "__spec__", None) is None:
+        return False
+    try:
+        return importlib.util.find_spec(pkg_name) is not None
+    except (ValueError, ModuleNotFoundError):
+        return False
+
+# 0. Mock seguro de requests (e urllib3) para execução offline/sandbox
+if _is_installed("requests"):
+    import requests
+else:
+    mock_requests = types.ModuleType("requests")
+    mock_exceptions = types.ModuleType("requests.exceptions")
+
+    class RequestException(Exception):
+        pass
+
+    class Timeout(RequestException):
+        pass
+
+    class ConnectionError(RequestException):
+        pass
+
+    class HTTPError(RequestException):
+        pass
+
+    class SSLError(RequestException):
+        pass
+
+    mock_exceptions.RequestException = RequestException
+    mock_exceptions.Timeout = Timeout
+    mock_exceptions.ConnectionError = ConnectionError
+    mock_exceptions.HTTPError = HTTPError
+    mock_exceptions.SSLError = SSLError
+
+    mock_requests.exceptions = mock_exceptions
+    mock_requests.RequestException = RequestException
+    mock_requests.Timeout = Timeout
+    mock_requests.ConnectionError = ConnectionError
+    mock_requests.HTTPError = HTTPError
+    mock_requests.SSLError = SSLError
+    mock_requests.get = MagicMock()
+    mock_requests.post = MagicMock()
+    mock_requests.head = MagicMock()
+    mock_requests.request = MagicMock()
+    mock_requests.Session = MagicMock
+    mock_requests.Response = MagicMock
+
+    sys.modules["requests"] = mock_requests
+    sys.modules["requests.exceptions"] = mock_exceptions
+
+if not _is_installed("urllib3"):
+    mock_urllib3 = types.ModuleType("urllib3")
+    mock_urllib3_exceptions = types.ModuleType("urllib3.exceptions")
+    mock_urllib3_exceptions.InsecureRequestWarning = Warning
+    mock_urllib3.exceptions = mock_urllib3_exceptions
+    mock_urllib3.disable_warnings = MagicMock()
+    sys.modules["urllib3"] = mock_urllib3
+    sys.modules["urllib3.exceptions"] = mock_urllib3_exceptions
 
 # 1. Mock seguro de python-dotenv
 if _is_installed("dotenv"):
@@ -43,15 +101,68 @@ if _is_installed("bs4"):
     import bs4
 else:
     mock_bs4 = types.ModuleType("bs4")
-    class MockBeautifulSoup(MagicMock):
-        def __init__(self, markup="", features="html.parser", *args, **kwargs):
-            super().__init__()
+    class MockBeautifulSoup:
+        def __init__(self, markup="", features="html.parser", attrs=None, *args, **kwargs):
             self._text = str(markup)
-        def get_text(self, *args, **kwargs):
+            self._attrs = dict(attrs or {})
+
+        def __getitem__(self, key):
+            return self._attrs[key]
+
+        def get(self, key, default=None):
+            return self._attrs.get(key, default)
+
+        def __str__(self):
+            return self._text
+
+        def get_text(self, separator=" ", strip=False, *args, **kwargs):
             import re
-            return re.sub(r"<[^>]+>", " ", self._text)
-        def find_all(self, *args, **kwargs):
-            return []
+            text = re.sub(r"<[^>]+>", separator, self._text)
+            text = re.sub(r"\s+", " ", text)
+            return text.strip() if strip else text
+
+        def find(self, name=None, attrs=None, href=None, class_=None, *args, **kwargs):
+            results = self.find_all(name=name, attrs=attrs, href=href, class_=class_, *args, **kwargs)
+            return results[0] if results else None
+
+        def find_all(self, name=None, attrs=None, href=None, class_=None, *args, **kwargs):
+            import re
+            results = []
+            if class_:
+                pattern = re.compile(
+                    rf'<([a-zA-Z0-9]+)[^>]*\bclass=["\'][^"\']*\b{re.escape(str(class_))}\b[^"\']*["\'][^>]*>(.*?)</\1>',
+                    re.DOTALL | re.IGNORECASE,
+                )
+                for m in pattern.finditer(self._text):
+                    results.append(MockBeautifulSoup(m.group(2)))
+                return results
+            if name == "a" or href is not None:
+                a_pattern = re.compile(
+                    r'<a\b([^>]*)>(.*?)</a>',
+                    re.DOTALL | re.IGNORECASE,
+                )
+                for m in a_pattern.finditer(self._text):
+                    attr_str, inner = m.group(1), m.group(2)
+                    href_m = re.search(r'\bhref=["\']([^"\']+)["\']', attr_str, re.IGNORECASE)
+                    href_val = href_m.group(1) if href_m else None
+                    if href is True and not href_val:
+                        continue
+                    if callable(href) and not href(href_val):
+                        continue
+                    if isinstance(href, str) and href_val != href:
+                        continue
+                    tag_attrs = {"href": href_val} if href_val is not None else {}
+                    results.append(MockBeautifulSoup(inner, attrs=tag_attrs))
+                return results
+            if isinstance(name, str):
+                tag_pattern = re.compile(
+                    rf'<{re.escape(name)}\b[^>]*>(.*?)</{re.escape(name)}>',
+                    re.DOTALL | re.IGNORECASE,
+                )
+                for m in tag_pattern.finditer(self._text):
+                    results.append(MockBeautifulSoup(m.group(1)))
+                return results
+            return results
     mock_bs4.BeautifulSoup = MockBeautifulSoup
     sys.modules["bs4"] = mock_bs4
 

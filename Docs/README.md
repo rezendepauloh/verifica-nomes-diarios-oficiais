@@ -16,7 +16,7 @@ Docs/
 │   ├── cronograma_e_google_agenda.md          # Geração de calendário RFC-5545 (.ics), eventos e status
 │   ├── retificacoes_e_robos_de_bancas.md      # Robô Cebraspe (API), FAPEC (scraper) e mesclagem não-destrutiva
 │   ├── monitoramento_diarios_e_whatsapp.md    # Como cadastrar nomes, fontes, rotinas cron e CallMeBot
-│   ├── deploy_docker_e_homelab.md             # Orquestração local (docker-compose) e deploy no Mini PC (Dockge)
+│   ├── deploy_homelab_e_dockge.md             # Orquestração local (docker-compose) e deploy no Mini PC (Dockge)
 │   └── limpeza_processed_urls.md              # Limpeza e reset do cache de URLs processadas no SQLite via Docker/local
 │
 ├── 🏛️ arquitetura/                            # Decisões fundamentais de engenharia e modelagem
@@ -42,12 +42,18 @@ Docs/
 - **Como verificar retificações automáticas nas bancas:** [Retificações & Robôs de Bancas](guias/retificacoes_e_robos_de_bancas.md)
 
 ### 2. Monitoramento de Diários e Notificações
-- **Como configurar o CallMeBot WhatsApp:** [Monitoramento & WhatsApp](guias/monitoramento_diarios_e_whatsapp.md#configuração-do-whatsapp-callmebot)
-- **Como programar horários de varredura:** [Agendamento Automático (Cron)](guias/monitoramento_diarios_e_whatsapp.md#agendamento-automático-cron)
+- **Como configurar o CallMeBot WhatsApp:** [Monitoramento & WhatsApp](guias/monitoramento_diarios_e_whatsapp.md#2-configuração-do-whatsapp-callmebot)
+- **Como programar horários de varredura:** [Agendamento Automático (Cron)](guias/monitoramento_diarios_e_whatsapp.md#3-agendamento-automático-cron)
 
-### 3. Operação Técnica e Manutenção
+### 3. Arquitetura e Engenharia
+- **Modelagem do SQLite:** [Modelagem do Banco de Dados](arquitetura/modelagem_banco_de_dados.md)
+- **Estrutura de pastas dos editais:** [Estrutura de Slugs & Uploads](arquitetura/estrutura_de_diretorios_slugs.md)
+- **Interface e componentes Streamlit:** [Interface Streamlit & Components](arquitetura/interface_streamlit_e_components.md)
+- **Scrapers e parsers de PDFs:** [Ciclo de Vida de Scrapers & Parsers](arquitetura/ciclo_de_vida_scrapers_e_parsers.md)
+
+### 4. Operação Técnica, Testes e Issues
 - **Como rodar todos os testes automatizados:** [Suíte de Testes](testes/suite_de_testes_automatizados.md)
-- **Como funciona a estrutura de pastas dos editais:** [Estrutura de Slugs & Uploads](arquitetura/estrutura_de_diretorios_slugs.md)
-- **Subir aplicação via Docker:** [Deploy Docker & Homelab](guias/deploy_docker_e_homelab.md)
+- **Subir aplicação via Docker / Homelab:** [Deploy Homelab & Dockge](guias/deploy_homelab_e_dockge.md)
 - **Resetar cache de leitura de diários oficiais:** [Limpeza de URLs Processadas](guias/limpeza_processed_urls.md)
+- **Issue #1 (Convidados no Google Agenda):** [Convidados no Google Agenda (.ics)](issues/convidados_google_agenda.md)
 
