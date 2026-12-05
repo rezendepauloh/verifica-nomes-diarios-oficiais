@@ -1,5 +1,8 @@
 FROM python:3.12-slim
 
+ARG APP_VERSION=dev
+LABEL org.opencontainers.image.version="${APP_VERSION}"
+
 # Evita criação de arquivos .pyc e força flush imediato do stdout/stderr
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

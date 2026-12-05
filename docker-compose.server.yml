@@ -3,12 +3,14 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        APP_VERSION: ${APP_VERSION:-1.0.0}
     container_name: verifica-diarios-app
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
     ports:
-      - "0.0.0.0:${PORT:?Variavel PORT obrigatoria no .env}:${PORT:?Variavel PORT obrigatoria no .env}"
+      - "127.0.0.1:${PORT:?Variavel PORT obrigatoria no .env}:${PORT:?Variavel PORT obrigatoria no .env}"
     env_file:
       - .env
     volumes:
