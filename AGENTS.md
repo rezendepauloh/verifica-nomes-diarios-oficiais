@@ -77,7 +77,8 @@ O **Verifica Nomes em Diários Oficiais & Central de Editais de Concursos** é u
 │   │   ├── test_pagination.py
 │   │   ├── test_scheduler.py
 │   │   ├── test_scrapers.py
-│   │   └── test_security.py    # Auditoria contínua de segredos git, Fail-Closed, permissões e Auth/SSRF/XSS
+│   │   ├── test_security.py    # Auditoria contínua de segredos git, Fail-Closed, permissões e Auth/SSRF/XSS
+│   │   └── test_versioning.py  # Validação SemVer de VERSION, manifestos e bump em mudanças funcionais
 │   └── integration/            # Testes de integração end-to-end
 │       └── test_scan_flow.py
 ├── uploads/                    # Diretório de persistência de PDFs originais e retificações
@@ -129,9 +130,15 @@ Antes de concluir qualquer resposta onde houve alteração de código ou configu
    - Execute `docker restart verifica-diarios-app` para aplicar as modificações no ambiente local ativo em `http://localhost:8504`.
 4. **Manter a Documentação Sincronizada ("Docs as Code")**:
    - A suíte inclui a barreira automática `tests/unit/test_docs_governance.py`, que falha imediatamente caso existam documentos órfãos em `Docs/`, módulos/scripts/testes não listados em `README.md`/`AGENTS.md`/`Docs/testes/suite_de_testes_automatizados.md`, links Markdown relativos quebrados, arquivos em `Docs/` sem `# H1`, variáveis de ambiente ausentes no `.env-example`, referências `<!-- doc-ref: caminho/arquivo::simbolo -->` quebradas (validadas via AST/regex) ou flags CLI (`--flag`) de `00-iniciar.sh` não documentadas no `README.md`.
+5. **Incrementar `VERSION` (SemVer)**:
+   - Sempre incremente `VERSION` (e manifestos sincronizados, se houver) seguindo SemVer:
+     - **Patch (`0.0.X`)**: correções de bug, ajustes de texto, documentação ou refatorações internas sem novos recursos.
+     - **Minor (`0.X.0`)**: nova funcionalidade compatível.
+     - **Major (`X.0.0`)**: mudança incompatível (*breaking change*) ou alteração estrutural grande.
 
 ### ✅ Definition of Done (DoD)
 Antes de encerrar qualquer tarefa de alteração no repositório, confirme obrigatoriamente:
+- [ ] **Versionamento SemVer**: `VERSION` incrementado conforme o tipo de mudança (Patch/Minor/Major).
 - [ ] **Permissões executáveis**: novos scripts `.sh` criados possuem `chmod +x` quando aplicável.
 - [ ] **Suíte de testes verde**: `pytest tests/ -v` executado com **0 falhas e 0 erros** (incluindo SecOps e `test_docs_governance.py`).
 - [ ] **Sincronia de guias (`doc-ref`)**: se `git diff` alterou comportamento visível, verifique `rg 'doc-ref:' Docs/` e atualize os guias impactados.
