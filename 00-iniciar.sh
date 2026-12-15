@@ -155,7 +155,7 @@ stream_interactive_logs() {
 check_auto_build() {
     local HASH_FILE=".docker_build_hash"
     local CURRENT_HASH
-    CURRENT_HASH=$(cat Dockerfile requirements.txt 2>/dev/null | sha256sum | awk '{print $1}')
+    CURRENT_HASH=$(cat Dockerfile pyproject.toml uv.lock 2>/dev/null | sha256sum | awk '{print $1}')
     local BUILD_FLAG=""
 
     if [ ! -f "$HASH_FILE" ] || [ "$(cat "$HASH_FILE" 2>/dev/null)" != "$CURRENT_HASH" ]; then
@@ -197,7 +197,7 @@ rebuild_docker() {
     docker compose build --no-cache
     local HASH_FILE=".docker_build_hash"
     local CURRENT_HASH
-    CURRENT_HASH=$(cat Dockerfile requirements.txt 2>/dev/null | sha256sum | awk '{print $1}')
+    CURRENT_HASH=$(cat Dockerfile pyproject.toml uv.lock 2>/dev/null | sha256sum | awk '{print $1}')
     if [ -n "$CURRENT_HASH" ]; then
         echo "$CURRENT_HASH" > "$HASH_FILE"
     fi

@@ -86,7 +86,9 @@ O **Verifica Nomes em Diários Oficiais & Central de Editais de Concursos** é u
 ├── data/                       # Diretório do banco de dados SQLite (results.db)
 ├── assets/                     # Folhas de estilo CSS personalizadas
 │   └── css/styles.css
-├── Dockerfile                  # Imagem Docker da aplicação
+├── pyproject.toml              # Manifesto de dependências e grupos dev (uv)
+├── uv.lock                     # Lockfile determinístico de dependências Python (uv)
+├── Dockerfile                  # Imagem Docker da aplicação (uv sync --frozen)
 ├── docker-compose.yml          # Orquestração local do container verifica-diarios-app
 └── docker-compose.server.yml   # Orquestração para deploy no Homelab / Mini PC (Dockge)
 ```
@@ -150,11 +152,11 @@ Antes de encerrar qualquer tarefa de alteração no repositório, confirme obrig
 ## 🧪 5. Comandos Chave de Referência Rápida
 
 ```bash
-# 1. Executar a suíte completa de testes automatizados
-pytest tests/ -v
+# 1. Sincronizar dependências e executar a suíte completa de testes automatizados
+uv sync && uv run pytest tests/ -v
 
 # 2. Executar apenas os testes de editais e retificações
-pytest tests/unit/test_editais.py -v
+uv run pytest tests/unit/test_editais.py -v
 
 # 3. Reiniciar o container da aplicação em background
 docker restart verifica-diarios-app

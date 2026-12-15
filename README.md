@@ -90,7 +90,9 @@ Toda a engenharia, arquitetura e operação do projeto está organizada no diret
 ├── .env-example                # Template documentado de todas as variáveis de ambiente
 ├── 00-iniciar.sh               # CLI unificado para Linux/WSL (Docker, Testes e Homelab)
 ├── 00-iniciar.cmd              # Script de inicialização rápida para Windows
-├── Dockerfile                  # Imagem Docker endurecida (non-root appuser, Fail-Closed PORT)
+├── pyproject.toml              # Manifesto de dependências e grupos dev gerenciado pelo uv
+├── uv.lock                     # Lockfile determinístico de dependências Python (uv)
+├── Dockerfile                  # Imagem Docker endurecida (uv sync --frozen, Fail-Closed PORT)
 ├── docker-compose.yml          # Orquestrador local com bind restrito (127.0.0.1:${PORT}:${PORT})
 ├── docker-compose.server.yml   # Orquestrador para deploy no Homelab / Mini PC (Dockge)
 ├── data/
@@ -159,10 +161,11 @@ Acesse o painel web em: `http://127.0.0.1:8504` (ou `http://localhost:8504`).
 ./00-iniciar.sh --help        # Exibe a ajuda completa da CLI (alias: -h)
 ```
 
-### 🧪 4. Executar a Suíte de Testes Automatizados
+### 🧪 4. Executar a Suíte de Testes Automatizados (com `uv`)
 Valida banco SQLite isolado, scrapers, retificações, segurança SecOps (`test_security.py`) e barreira **Docs as Code** (`test_docs_governance.py`):
 ```bash
-pytest tests/ -v
+uv sync
+uv run pytest tests/ -v
 ```
 
 ---
@@ -173,6 +176,7 @@ Esta plataforma é construída sobre projetos de código aberto de excelência:
 
 | Projeto / Biblioteca | Uso no Sistema | Link Oficial |
 | :--- | :--- | :--- |
+| **uv (Astral)** | Gerenciamento ultrarrápido de pacotes, ambientes virtuais e lockfile (`uv.lock`) escrito em Rust | [astral-sh/uv](https://github.com/astral-sh/uv) |
 | **Streamlit** | Interface web interativa, abas, cards métricos e componentes HTML isolados | [streamlit/streamlit](https://github.com/streamlit/streamlit) |
 | **pdfplumber** | Extração estruturada de textos e tabelas de editais em PDF | [jsvine/pdfplumber](https://github.com/jsvine/pdfplumber) |
 | **Mozilla PDF.js** | Visualizador local embutido de PDFs de editais e retificações | [mozilla/pdf.js](https://github.com/mozilla/pdf.js) |

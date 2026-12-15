@@ -6,10 +6,16 @@ LABEL org.opencontainers.image.version="${APP_VERSION}"
 # Evita criação de arquivos .pyc e força flush imediato do stdout/stderr
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    PATH="/app/.venv/bin:$PATH" \
     REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt \
     SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
 
 WORKDIR /app
+
+# Instala binário oficial do uv (gerenciador de pacotes Python escrito em Rust)
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
 # Instala dependências de compilação essenciais, certificados e utilitários
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -25,9 +31,9 @@ RUN if [ -d /tmp/certs ] && [ -n "$(ls -A /tmp/certs 2>/dev/null)" ]; then \
         update-ca-certificates; \
     fi && rm -rf /tmp/certs
 
-# Instala dependências Python primeiro para aproveitar o cache do Docker
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Instala dependências Python com uv usando o lockfile determinístico (cache do Docker)
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-install-project
 
 # Prepara e instala o Mozilla PDF.js viewer oficial diretamente na imagem
 COPY src/security.py /app/src/security.py

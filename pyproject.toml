@@ -1,0 +1,25 @@
+[project]
+name = "verifica-nomes-diarios-oficiais"
+version = "1.1.0"
+description = "Plataforma de monitoramento de nomes em Diários Oficiais e Central de Editais de Concursos."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "streamlit>=1.30.0",
+    "pandas>=2.0.0",
+    "requests>=2.31.0",
+    "beautifulsoup4>=4.12.0",
+    "python-dotenv>=1.0.0",
+    "pdfplumber>=0.10.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
