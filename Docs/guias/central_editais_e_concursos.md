@@ -1,81 +1,82 @@
-# 📖 Guia da Central de Editais e Planejamento de Concursos
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](central_editais_e_concursos.pt-BR.md)
 
-A **Central de Editais** é o módulo do sistema voltado para centralizar, estruturar e acompanhar concursos públicos para **Paulo** e **Kamila**.
+# 📖 Exam Notices Hub & Contest Planning Guide
 
----
-
-## 1. Cadastro de Concursos e Upload de PDFs
-
-### Passos:
-1. Acesse a aba **`📚 Editais & Concursos`**.
-2. Na barra lateral, clique no botão azul **`➕ Novo Edital (Upload)`**.
-3. Preencha as informações:
-   - **Título / Órgão do Concurso**: Ex: `UFMS`, `CGU`, `TJMS`.
-   - **Cargo Desejado**: Ex: `Professor Visitante - INBIO`, `Auditor Federal`.
-   - **Banca Organizadora**: Ex: `FAPEC`, `Cebraspe`, `FGV`.
-   - **Ano**: Ex: `2026`.
-   - **Candidato(a)**: `Paulo`, `Kamila` ou `Ambos`.
-   - **Link Oficial da Página do Concurso / Editais**: URL onde são publicadas as retificações e comunicados.
-   - **Link Direto de Inscrição (Opcional)**: URL direta da plataforma de inscrições dos candidatos.
-   - **Arquivos do Edital (.pdf)**: Permite enviar **múltiplos PDFs de uma vez** (o 1º arquivo será o edital geral mestre, e os demais serão vinculados como editais específicos da área / anexos).
-4. **Auto-Descoberta de Cargos**: O sistema analisa o PDF principal e lista os cargos detectados no documento para você escolher o seu foco.
-5. Clique em **`💾 Salvar e Processar Edital`**. O extrator analisa o cronograma de datas e as disciplinas de forma automática.
+The **Exam Notices Hub** is the system module dedicated to centralizing, structuring, and tracking public exams for **Paulo** and **Kamila**.
 
 ---
 
-## 2. Edição de Concursos Cadastrados (`✏️ Editar Concurso`)
+## 1. Registering Exams and Uploading PDFs
 
-Caso precise atualizar informações de um concurso já cadastrado (como links, cargo, banca ou status):
-1. Selecione o concurso desejado no menu lateral.
-2. Clique no botão **`✏️ Editar Concurso`** (disponível no menu lateral e acima dos cards de detalhes).
-3. Ajuste os campos desejados e clique em **`💾 Salvar Alterações`**.
+### Steps:
+1. Open the **`📚 Editais & Concursos`** tab.
+2. In the sidebar, click the blue **`➕ Novo Edital (Upload)`** button.
+3. Fill in the details:
+   - **Title / Exam Agency**: E.g., `UFMS`, `CGU`, `TJMS`.
+   - **Target Position**: E.g., `Professor Visitante - INBIO`, `Auditor Federal`.
+   - **Exam Board**: E.g., `FAPEC`, `Cebraspe`, `FGV`.
+   - **Year**: E.g., `2026`.
+   - **Candidate**: `Paulo`, `Kamila`, or `Ambos`.
+   - **Official Exam / Notices Page Link**: URL where amendments and announcements are published.
+   - **Direct Registration Link (Optional)**: Direct URL to the candidate registration platform.
+   - **Notice Files (.pdf)**: Allows uploading **multiple PDFs at once** (the 1st file will be the master general notice, and the others will be linked as area-specific notices / annexes).
+4. **Auto-Discovery of Positions**: The system analyzes the main PDF and lists the positions detected in the document so you can choose your focus.
+5. Click **`💾 Salvar e Processar Edital`**. The extractor automatically analyzes the date schedule and subjects.
 
 ---
 
-## 3. Navegação pelas Sub-Abas Internas
+## 2. Editing Registered Exams (`✏️ Editar Concurso`)
 
-Quando um concurso é selecionado, a aplicação disponibiliza 4 subtabs integradas:
+If you need to update information for an already-registered exam (such as links, position, exam board, or status):
+1. Select the desired exam in the sidebar menu.
+2. Click the **`✏️ Editar Concurso`** button (available in the sidebar menu and above the detail cards).
+3. Adjust the desired fields and click **`💾 Salvar Alterações`**.
 
-### 📅 1. Cronograma & Prazos
-- Tabela interativa moderna renderizada em HTML nativo com tema escuro.
-- **Cálculo em Tempo Real da Situação**:
-  - ⚪ `Concluído`: Prazos que já se encerraram.
-  - 🟢 `Em Andamento`: Períodos que estão ativos no dia de hoje.
-  - ⚡ `Hoje`: Eventos pontuais com término na data atual.
-  - 🔵 `Previsto`: Datas futuras.
-- **Recursos da Tabela**:
-  - Ordenação dinâmica por colunas (ascendente/descendente com parsing cronológico).
-  - Redimensionamento livre de colunas (arrastar a borda da coluna).
-  - Botões de atalho **`[+ Adicionar]`**, **`[Início]`** e **`[Fim]`** para criar eventos individuais diretamente no Google Agenda web com apenas um clique.
-- **Menu Lateral Exclusivo**:
-  - Botão **`📅 Exportar (.ics Google)`** para baixar o calendário de eventos formatado no padrão RFC-5545 para importar na agenda "Concursos".
-  - Botão **`🔄 Reextrair Localmente`** caso deseje forçar reextração do arquivo base.
+---
 
-### 🎯 2. Edital Verticalizado & Checklist de Estudos
-- Tabela completa de matérias, disciplinas e tópicos extraídos do anexo de conteúdo programático.
-- **Checklist Interativo**:
+## 3. Navigating Internal Sub-Tabs
+
+When an exam is selected, the application provides 4 integrated sub-tabs:
+
+### 📅 1. Schedule & Deadlines
+- Modern interactive table rendered in native HTML with a dark theme.
+- **Real-Time Status Calculation**:
+  - ⚪ `Concluído`: Deadlines that have already passed.
+  - 🟢 `Em Andamento`: Periods that are active today.
+  - ⚡ `Hoje`: Point-in-time events ending on the current date.
+  - 🔵 `Previsto`: Future dates.
+- **Table Features**:
+  - Dynamic column sorting (ascending/descending with chronological parsing).
+  - Free column resizing (drag the column border).
+  - Shortcut buttons **`[+ Adicionar]`**, **`[Início]`**, and **`[Fim]`** to create individual events directly in Google Calendar web with a single click.
+- **Exclusive Sidebar Menu**:
+  - **`📅 Exportar (.ics Google)`** button to download the event calendar formatted in RFC-5545 standard for importing into the "Concursos" calendar.
+  - **`🔄 Reextrair Localmente`** button if you want to force re-extraction from the base file.
+
+### 🎯 2. Verticalized Syllabus & Study Checklist
+- Complete table of subjects, disciplines, and topics extracted from the syllabus annex.
+- **Interactive Checklist**:
   - 📖 **Teoria** (checkbox)
   - 📝 **Resumo** (checkbox)
   - ❓ **Questões** (checkbox)
-  - 🔁 **Rev 1** (checkbox de 1ª revisão)
-- **Cards de Métricas em Tempo Real**:
-  - Total de Tópicos do cargo.
-  - Teoria Estudada (% concluído).
-  - Questões Feitas (% praticado).
-  - Resumos Concluídos.
-- **Filtro por Disciplina no Menu Lateral**: Selecione uma disciplina específica (ex: *Direito Constitucional*, *Auditoria Governamental*) para focar nos estudos sem rolagem excessiva.
-- **Exportação CSV**: Botão no menu lateral para baixar a planilha formatada.
+  - 🔁 **Rev 1** (1st review checkbox)
+- **Real-Time Metric Cards**:
+  - Total Topics for the position.
+  - Theory Studied (% completed).
+  - Questions Done (% practiced).
+  - Summaries Completed.
+- **Filter by Subject in Sidebar**: Select a specific subject (e.g., *Direito Constitucional*, *Auditoria Governamental*) to focus your studies without excessive scrolling.
+- **CSV Export**: Button in the sidebar to download the formatted spreadsheet.
 
-### 📖 3. Leitor do PDF Embutido
-- Visualizador com alta fidelidade visual, integrado na interface sem sair do sistema.
-- **Seletor de Documentos no Menu Lateral**:
-  - Permite alternar entre o **Edital Original** e quaisquer **Editais de Retificação / Comunicados** anexados ao concurso.
-  - O título completo do documento selecionado é exibido em destaque no topo da página.
-- **Modo Maximizar Janela (`⛶ Maximizar Janela`)**:
-  - Botão flutuante que expande o PDF para ocupar 100% da janela do navegador (`100vw` e `100vh`), mantendo o navegador e abas acessíveis.
-  - Pressione a tecla **`ESC`** para restaurar o tamanho normal instantaneamente.
+### 📖 3. Embedded PDF Reader
+- High-fidelity viewer integrated into the interface without leaving the system.
+- **Document Selector in Sidebar**:
+  - Allows switching between the **Original Notice** and any **Amendment Notices / Announcements** attached to the exam.
+  - The full title of the selected document is highlighted at the top of the page.
+- **Maximize Window Mode (`⛶ Maximizar Janela`)**:
+  - Floating button that expands the PDF to occupy 100% of the browser window (`100vw` and `100vh`), keeping the browser and tabs accessible.
+  - Press **`ESC`** to restore the normal size instantly.
 
-### ⚙️ 4. Ações & Reprocessamento
-- Central de manutenção do concurso.
-- Verificação de retificações na banca, upload manual de aditivos e reprocessamento com IA (Google Gemini).
-
+### ⚙️ 4. Actions & Reprocessing
+- Exam maintenance center.
+- Checking for exam board amendments, manual upload of addenda, and reprocessing with AI (Google Gemini).

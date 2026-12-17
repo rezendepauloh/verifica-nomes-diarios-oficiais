@@ -1,62 +1,63 @@
-# 🧹 Guia de Limpeza de URLs Processadas (`processed_urls`)
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](limpeza_processed_urls.pt-BR.md)
 
-Este guia explica o propósito da tabela `processed_urls` do SQLite (`results.db`) e documenta os comandos equivalentes para limpar esse cache tanto no **ambiente Docker (container)** quanto **localmente**.
+# 🧹 Processed URLs Cleanup Guide (`processed_urls`)
 
----
-
-## 📌 Para que serve a tabela `processed_urls`?
-
-Durante as varreduras de diários oficiais (DOM-CG, DOE-MS, DOU, AMEMS, Diário da Justiça, etc.), cada URL de edição ou documento já baixado e analisado para determinado nome é gravado em `processed_urls`.
-
-* **Objetivo:** Evitar downloads repetidos e otimizar tempo e recursos.
-* **Quando limpar:** Se você precisar forçar o robô a **reler todos os diários oficiais desde o início**, basta truncar/limpar essa tabela. As ocorrências já encontradas (`occurrences`) permanecerão preservadas.
+This guide explains the purpose of the `processed_urls` table in SQLite (`results.db`) and documents the equivalent commands to clear this cache both in the **Docker environment (container)** and **locally**.
 
 ---
 
-## 🐳 1. Executando no Docker (Quando a aplicação estiver rodando)
+## 📌 What is the `processed_urls` table for?
 
-> **⚠️ Atenção:** Para executar comandos dentro do container, certifique-se de que a aplicação está iniciada (ex: via `./00-iniciar.sh` no seu computador ou no servidor). Caso o container esteja parado, utilize a opção **Local (Host)** descrita na seção 2 ou o comando `docker run` descartável.
+During official gazette scans (DOM-CG, DOE-MS, DOU, AMEMS, Diário da Justiça, etc.), each edition or document URL already downloaded and analyzed for a given name is recorded in `processed_urls`.
 
-### Opção A: Com o container já em execução (`verifica-diarios-app`)
+* **Goal:** Avoid repeated downloads and optimize time and resources.
+* **When to clear:** If you need to force the bot to **re-read all official gazettes from the beginning**, simply truncate/clear this table. Already-found occurrences (`occurrences`) will remain preserved.
+
+---
+
+## 🐳 1. Running in Docker (When the application is running)
+
+> **⚠️ Attention:** To run commands inside the container, make sure the application is started (e.g., via `./00-iniciar.sh` on your machine or server). If the container is stopped, use the **Local (Host)** option described in section 2 or the disposable `docker run` command.
+
+### Option A: With the container already running (`verifica-diarios-app`)
 ```bash
 docker exec -it verifica-diarios-app python3 -c "import sqlite3; conn = sqlite3.connect('data/results.db'); conn.cursor().execute('DELETE FROM processed_urls'); conn.commit(); print('✅ processed_urls limpo com sucesso no container!'); conn.close()"
 ```
 
-### Opção B: Com o container parado (utilizando docker compose run)
-Caso a aplicação esteja desligada, você pode executar o comando sem precisar subir o servidor web:
+### Option B: With the container stopped (using docker compose run)
+If the application is down, you can run the command without starting the web server:
 ```bash
 docker compose run --rm app python3 -c "from src.database.db import get_connection; conn = get_connection(); conn.cursor().execute('DELETE FROM processed_urls'); conn.commit(); print('✅ processed_urls limpo com sucesso!'); conn.close()"
 ```
 
 ---
 
-## 🖥️ 2. Executando Localmente no Host (Mais Rápido e Direto)
+## 🖥️ 2. Running Locally on the Host (Faster and Direct)
 
-Como o banco SQLite é persistido diretamente no arquivo local `./data/results.db` da sua máquina, **não é obrigatório usar o Docker** para limpar essa tabela. Você pode rodar diretamente no seu terminal:
+Since the SQLite database is persisted directly in the local `./data/results.db` file on your machine, **you do not need Docker** to clear this table. You can run it directly in your terminal:
 
-### A. Limpar todas as URLs processadas (Reset de Leitura)
+### A. Clear all processed URLs (Read Reset)
 ```bash
 python3 -c "from src.database.db import get_connection; conn = get_connection(); conn.cursor().execute('DELETE FROM processed_urls'); conn.commit(); print('✅ processed_urls limpo com sucesso!'); conn.close()"
 ```
 
-### B. Consultar quantas URLs estão registradas
+### B. Query how many URLs are registered
 ```bash
 python3 -c "from src.database.db import get_connection; conn = get_connection(); print('Total registrado:', conn.cursor().execute('SELECT COUNT(*) FROM processed_urls').fetchone()[0]); conn.close()"
 ```
 
 ---
 
-## ☁️ 3. No Mini PC / Homelab (Servidor Remoto)
+## ☁️ 3. On Mini PC / Homelab (Remote Server)
 
-Caso a stack esteja rodando no servidor Mini PC (Dockge/Homelab):
+If the stack is running on the Mini PC server (Dockge/Homelab):
 
-### A. Consultar quantas URLs estão registradas no servidor
+### A. Query how many URLs are registered on the server
 ```bash
 ssh "${HOMELAB_USER}@${HOMELAB_HOST}" "docker exec verifica-diarios-app python3 -c \"import sqlite3; conn = sqlite3.connect('data/results.db'); print('Total registrado no servidor:', conn.cursor().execute('SELECT COUNT(*) FROM processed_urls').fetchone()[0]); conn.close()\""
 ```
 
-### B. Limpar todas as URLs processadas no servidor (Reset de Leitura)
+### B. Clear all processed URLs on the server (Read Reset)
 ```bash
 ssh "${HOMELAB_USER}@${HOMELAB_HOST}" "docker exec verifica-diarios-app python3 -c \"import sqlite3; conn = sqlite3.connect('data/results.db'); conn.cursor().execute('DELETE FROM processed_urls'); conn.commit(); print('✅ processed_urls limpo no servidor!'); conn.close()\""
 ```
-

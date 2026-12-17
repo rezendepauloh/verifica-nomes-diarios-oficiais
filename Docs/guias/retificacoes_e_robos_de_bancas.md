@@ -1,65 +1,66 @@
-# 🤖 Robô de Retificações e Integração com Bancas Organizadoras
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](retificacoes_e_robos_de_bancas.pt-BR.md)
 
-Concursos públicos frequentemente publicam editais retificadores alterando datas de provas, prazos de recursos ou incluindo novas disciplinas. O sistema foi desenhado para acompanhar essas mudanças de forma **autônoma e não-destrutiva**.
+# 🤖 Amendment Bot and Exam Board Integrations
+
+Public exams frequently publish amendment notices changing exam dates, appeal deadlines, or adding new subjects. The system was designed to track these changes **autonomously and non-destructively**.
 
 ---
 
-## 1. Arquitetura das Integrações por Banca (`src/editais/updater.py`)
+## 1. Per-Board Integration Architecture (`src/editais/updater.py`)
 
-Seguindo o mesmo princípio modular dos motores de busca em diários oficiais, as bancas possuem funções dedicadas:
+Following the same modular principle as the official gazette search engines, exam boards have dedicated functions:
 
 ### 🏛️ Cebraspe (`fetch_cebraspe_documents`)
-- **Mecanismo**: API REST oficial da banca (`https://apis.cebraspe.org.br/cebraspe/eventos/{slug}`).
-- **Comportamento**: A partir da URL do concurso (ex: `https://www.cebraspe.org.br/concursos/cgu_26_affc`), extrai o slug `cgu_26_affc` e consulta o endpoint JSON.
-- **Vantagem**: Muito mais rápido e imune a mudanças no layout visual da página (SPA React). Retorna a lista exata de PDFs com tipo, data de publicação e links no CDN.
+- **Mechanism**: Official board REST API (`https://apis.cebraspe.org.br/cebraspe/eventos/{slug}`).
+- **Behavior**: From the exam URL (e.g., `https://www.cebraspe.org.br/concursos/cgu_26_affc`), extracts the slug `cgu_26_affc` and queries the JSON endpoint.
+- **Advantage**: Much faster and immune to visual page layout changes (React SPA). Returns the exact list of PDFs with type, publication date, and CDN links.
 
 ### 🏛️ FAPEC (`fetch_fapec_documents`)
-- **Mecanismo**: Web scraping com `BeautifulSoup` adaptado para o portal da banca (`portal.concurso.fundacaofapec.org.br`).
-- **Comportamento**: Varre as listas de arquivos disponíveis (`.list-group-item`), extraindo a data de postagem, título oficial do edital e o link direto para download (`arquivo.php?file=...`).
+- **Mechanism**: Web scraping with `BeautifulSoup` tailored for the board's portal (`portal.concurso.fundacaofapec.org.br`).
+- **Behavior**: Scans available file lists (`.list-group-item`), extracting the posting date, official notice title, and direct download link (`arquivo.php?file=...`).
 
 ### 🏛️ UFMS Concursos (`fetch_ufms_concursos_documents`)
-- **Mecanismo**: Scraper especializado para o portal de concursos da UFMS (`https://www.concursos.ufms.br/`).
-- **Comportamento**: 
-  - Reconhece tanto links de notícia direta (`/front/news/view/<id>`), links de setup do concurso (`/front/setup/<id>`) quanto o portal geral de eventos (`/front/events`).
-  - Em páginas de notícia, correlaciona o título da publicação com os arquivos disponíveis na tabela de documentos (`/front/documents/download/<id>`) e inspeciona o setup pai correspondente para detectar novos editais e comunicados lançados posteriormente.
-  - Classifica semanticamente os documentos em *Edital de Abertura*, *Retificação*, *Inscrições*, *Atendimento Especial*, *Cotas / PcD*, *Isenção*, *Gabarito*, *Resultado*, *Convocação* ou *Regulamento*.
+- **Mechanism**: Specialized scraper for the UFMS exam portal (`https://www.concursos.ufms.br/`).
+- **Behavior**:
+  - Recognizes direct news links (`/front/news/view/<id>`), exam setup links (`/front/setup/<id>`), and the general events portal (`/front/events`).
+  - On news pages, correlates the publication title with available files in the documents table (`/front/documents/download/<id>`) and inspects the corresponding parent setup to detect new notices and announcements released later.
+  - Semantically classifies documents into *Edital de Abertura*, *Retificação*, *Inscrições*, *Atendimento Especial*, *Cotas / PcD*, *Isenção*, *Gabarito*, *Resultado*, *Convocação*, or *Regulamento*.
 
-### 🌐 Bancas Genéricas (`fetch_generic_html_documents`)
-- **Mecanismo**: Crawler genérico baseado em HTML com resolução de links relativos (`urljoin`).
-- **Comportamento**: Identifica links apontando para arquivos `.pdf` e categoriza pelo texto do link (Retificação, Edital, Comunicado, Gabarito, etc.).
+### 🌐 Generic Exam Boards (`fetch_generic_html_documents`)
+- **Mechanism**: Generic HTML-based crawler with relative link resolution (`urljoin`).
+- **Behavior**: Identifies links pointing to `.pdf` files and categorizes them by link text (Retificação, Edital, Comunicado, Gabarito, etc.).
 
 ---
 
-## 2. Nomenclatura Amigável dos Arquivos Baixados
+## 2. Friendly Naming of Downloaded Files
 
-Para evitar nomes com hashes criptográficos indecifráveis gerados pelos CDNs (ex: `1793838211_8CC969EF9F81DD9088CC93655FE2734C95419BE8A9285A887D96D915605D867C.pdf`), o sistema conta com a função `sanitize_friendly_filename`:
-- Converte caracteres para ASCII sem acentos.
-- Mantém a identificação original do edital.
-- **Exemplo Real**:
+To avoid unreadable cryptographic hash filenames generated by CDNs (e.g., `1793838211_8CC969EF9F81DD9088CC93655FE2734C95419BE8A9285A887D96D915605D867C.pdf`), the system provides `sanitize_friendly_filename`:
+- Converts characters to accent-free ASCII.
+- Preserves the original notice identification.
+- **Real Example**:
   `Edital_no_2_Retificacao_do_subitem_6.2.4_e_do_Anexo_I_Cronograma_Previsto_do_Edital_no_1.pdf`
 
 ---
 
-## 3. Diretórios Isolados por Concurso (`/uploads/editais/{slug}/`)
+## 3. Isolated Directories per Exam (`/uploads/editais/{slug}/`)
 
-Todos os arquivos pertencentes a um concurso ficam agrupados em uma pasta própria:
+All files belonging to an exam are grouped in their own folder:
 ```text
 uploads/editais/
 └── cgu_26_affc/
-    ├── 1793822239_Edital_CGU.pdf                                                # Edital Original
-    └── Edital_no_2_Retificacao_do_subitem_6.2.4_e_do_Anexo_I_Cronograma_...pdf  # Retificação
+    ├── 1793822239_Edital_CGU.pdf                                                # Original Notice
+    └── Edital_no_2_Retificacao_do_subitem_6.2.4_e_do_Anexo_I_Cronograma_...pdf  # Amendment
 ```
 
 ---
 
-## 4. Mesclagem Não-Destrutiva
+## 4. Non-Destructive Merging
 
-Ao processar uma retificação:
-1. **Cronograma**:
-   - O algoritmo compara os eventos via Jaccard Similarity e semântica rígida: eventos de *"atendimento especializado"* nunca casam com *"isenção de taxa"*.
-   - Apenas os eventos alterados têm suas datas atualizadas e recebem a tag `[Retificado]`.
-   - Eventos inalterados são preservados intactos.
-2. **Edital Verticalizado**:
-   - Tópicos novos ou retificados são adicionados no fim da disciplina.
-   - **Checkboxes de estudo já concluídos (teoria, resumo, questões) NUNCA são zerados.**
-
+When processing an amendment:
+1. **Schedule**:
+   - The algorithm compares events via Jaccard Similarity and strict semantics: *"atendimento especializado"* events never match *"isenção de taxa"*.
+   - Only changed events have their dates updated and receive the `[Retificado]` tag.
+   - Unchanged events are preserved intact.
+2. **Verticalized Syllabus**:
+   - New or amended topics are appended at the end of the subject.
+   - **Already-completed study checkboxes (theory, summary, questions) are NEVER reset.**

@@ -54,38 +54,65 @@ class TestDocsGovernance(unittest.TestCase):
         )
 
     def test_no_orphan_docs(self):
-        """Todo arquivo .md em Docs/ (exceto Docs/README.md) deve estar indexado em Docs/README.md e README.md."""
-        docs_readme = (DOCS_DIR / "README.md").read_text(encoding="utf-8")
-        root_readme = README_PATH.read_text(encoding="utf-8")
+        """Todo arquivo .md em Docs/ deve estar indexado no respectivo índice (EN e PT-BR)."""
+        docs_readme_en = (DOCS_DIR / "README.md").read_text(encoding="utf-8")
+        docs_readme_pt = (DOCS_DIR / "README.pt-BR.md").read_text(encoding="utf-8")
+        root_readme_en = README_PATH.read_text(encoding="utf-8")
+        root_readme_pt = (ROOT_DIR / "README.pt-BR.md").read_text(encoding="utf-8")
 
         orphans_in_docs_readme = []
         orphans_in_root_readme = []
 
         for md_file in sorted(DOCS_DIR.rglob("*.md")):
-            if md_file == DOCS_DIR / "README.md":
+            if md_file in (DOCS_DIR / "README.md", DOCS_DIR / "README.pt-BR.md"):
                 continue
             rel_from_docs = md_file.relative_to(DOCS_DIR).as_posix()
             rel_from_root = md_file.relative_to(ROOT_DIR).as_posix()
 
-            if rel_from_docs not in docs_readme:
-                orphans_in_docs_readme.append(rel_from_docs)
-            if rel_from_root not in root_readme:
-                orphans_in_root_readme.append(rel_from_root)
+            if md_file.name.endswith(".pt-BR.md"):
+                if rel_from_docs not in docs_readme_pt:
+                    orphans_in_docs_readme.append(rel_from_docs)
+                if rel_from_root not in root_readme_pt:
+                    orphans_in_root_readme.append(rel_from_root)
+            else:
+                if rel_from_docs not in docs_readme_en:
+                    orphans_in_docs_readme.append(rel_from_docs)
+                if rel_from_root not in root_readme_en:
+                    orphans_in_root_readme.append(rel_from_root)
 
         self.assertEqual(
             orphans_in_docs_readme,
             [],
-            f"Arquivos órfãos (ausentes em Docs/README.md): {orphans_in_docs_readme}",
+            f"Arquivos órfãos (ausentes em Docs/README*.md): {orphans_in_docs_readme}",
         )
         self.assertEqual(
             orphans_in_root_readme,
             [],
-            f"Arquivos órfãos (ausentes em README.md): {orphans_in_root_readme}",
+            f"Arquivos órfãos (ausentes em README*.md): {orphans_in_root_readme}",
+        )
+
+    def test_bilingual_docs_pairs_and_script(self):
+        """Todo arquivo .md em inglês (README.md e Docs/) deve ter seu par .pt-BR.md e vice-versa."""
+        import subprocess
+
+        script_path = ROOT_DIR / "scripts" / "check-docs-i18n.sh"
+        self.assertTrue(script_path.exists(), "Script scripts/check-docs-i18n.sh não encontrado.")
+        result = subprocess.run(
+            ["bash", str(script_path)],
+            cwd=str(ROOT_DIR),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(
+            result.returncode,
+            0,
+            f"scripts/check-docs-i18n.sh falhou:\n{result.stdout}\n{result.stderr}",
         )
 
     def test_no_broken_relative_markdown_links(self):
-        """Nenhum link Markdown relativo em README.md, AGENTS.md ou Docs/**/*.md pode estar quebrado."""
-        md_files = [README_PATH, AGENTS_PATH] + sorted(DOCS_DIR.rglob("*.md"))
+        """Nenhum link Markdown relativo em README*.md, AGENTS.md ou Docs/**/*.md pode estar quebrado."""
+        md_files = [README_PATH, ROOT_DIR / "README.pt-BR.md", AGENTS_PATH] + sorted(DOCS_DIR.rglob("*.md"))
         link_pattern = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
         broken_links = []
 

@@ -1,55 +1,56 @@
-# 🧪 Suíte de Testes Automatizados
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](suite_de_testes_automatizados.pt-BR.md)
 
-A estabilidade do sistema é garantida por uma suíte completa de testes automatizados com **pytest**, cobrindo o banco de dados, motores de raspagem, agendamento, extratores de editais e retificações.
+# 🧪 Automated Test Suite
+
+System stability is guaranteed by a complete automated test suite with **pytest**, covering the database, scraping engines, scheduling, exam notice extractors, and amendments.
 
 ---
 
-## 1. Executando os Testes
+## 1. Running the Tests
 
-Para rodar toda a suíte:
+To run the entire suite:
 ```bash
 pytest tests/ -v
 ```
 
-Ou diretamente pelo CLI unificado:
+Or directly via the unified CLI:
 ```bash
 ./00-iniciar.sh --test
 ```
 
-Para rodar apenas os testes da Central de Editais:
+To run only the Exam Notices Hub tests:
 ```bash
 pytest tests/unit/test_editais.py -v
 ```
 
 ---
 
-## 2. Estrutura dos Testes
+## 2. Test Structure
 
 ```text
 tests/
-├── conftest.py                   # Setup do banco de dados de testes isolado
-├── test_helpers.py               # Utilitários de mock portáveis (offline/sandbox)
-├── run_all.py                    # Runner de testes standalone
+├── conftest.py                   # Isolated test database setup
+├── test_helpers.py               # Portable mock utilities (offline/sandbox)
+├── run_all.py                    # Standalone test runner
 ├── unit/
-│   ├── test_core_utils.py        # Utilitários centrais (config.py e terminal.py)
-│   ├── test_database.py          # Testes de persistência SQLite, nomes e ocorrências
-│   ├── test_docs_governance.py   # Barreira automática Docs as Code (índices, links, H1, .env-example)
-│   ├── test_editais.py           # CRUD de editais, retificações, parsers Cebraspe/FAPEC/UFMS e .ics
-│   ├── test_notifications.py     # Mensagens de alerta e CallMeBot WhatsApp
-│   ├── test_pagination.py        # Algoritmo de paginação e seletores de itens
-│   ├── test_scheduler.py         # Cálculos de agendamento cron e fusos horários
-│   ├── test_scrapers.py          # Motores de busca em diários oficiais
-│   └── test_security.py          # Auditoria contínua SecOps (segredos, Fail-Closed, SSRF, Auth)
+│   ├── test_core_utils.py        # Core utilities (config.py and terminal.py)
+│   ├── test_database.py          # SQLite persistence, names, and occurrences tests
+│   ├── test_docs_governance.py   # Automatic Docs as Code barrier (indexes, links, H1, .env-example, i18n)
+│   ├── test_editais.py           # Exam notices CRUD, amendments, Cebraspe/FAPEC/UFMS parsers, and .ics
+│   ├── test_notifications.py     # Alert messages and CallMeBot WhatsApp
+│   ├── test_pagination.py        # Pagination algorithm and item selectors
+│   ├── test_scheduler.py         # Cron scheduling calculations and timezones
+│   ├── test_scrapers.py          # Official gazettes search engines
+│   └── test_security.py          # Continuous SecOps audit (secrets, Fail-Closed, SSRF, Auth)
 └── integration/
-    └── test_scan_flow.py         # Fluxo completo de varredura e notificação
+    └── test_scan_flow.py         # End-to-end scan and notification flow
 ```
 
 ---
 
-## 3. Diretrizes para Novos Testes (Protocolo AGENTS.md)
+## 3. Guidelines for New Tests (AGENTS.md Protocol)
 
-1. **Sem Chamadas de Rede Externas**:
-   - Use sempre `monkeypatch` para simular requisições HTTP (`requests.get`, APIs de bancas, portais de diários).
-2. **Nenhum Teste Falhando**:
-   - Nenhuma entrega ou modificação de código deve ser finalizada com testes em falha.
-
+1. **No External Network Calls**:
+   - Always use `monkeypatch` to mock HTTP requests (`requests.get`, exam board APIs, gazette portals).
+2. **Zero Failing Tests**:
+   - No delivery or code modification should be finalized with failing tests.

@@ -1,59 +1,60 @@
-# 📚 Documentação Técnica — Verifica Diários Oficiais & Central de Editais
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](README.pt-BR.md)
 
-> **Central unificada de documentação de engenharia, arquitetura, manuais operacionais e guias práticos do sistema.**  
-> Monitoramento inteligente de nomes em diários oficiais e planejamento completo de editais de concursos públicos para **Paulo** e **Kamila**.
+# 📚 Technical Documentation — Official Gazettes Monitor & Exam Notices Hub
+
+> **Unified hub for engineering documentation, architecture, operational manuals, and practical system guides.**  
+> Intelligent name monitoring in official gazettes and complete public exam notice planning for **Paulo** and **Kamila**.
 
 ---
 
-## 🗂️ Estrutura e Mapa de Navegação da Documentação
+## 🗂️ Documentation Structure & Navigation Map
 
 ```text
 Docs/
-├── README.md                                  # Este índice central unificado
+├── README.md                                  # This unified central index
 │
-├── 📖 guias/                                  # Manuais práticos de operação e uso
-│   ├── central_editais_e_concursos.md         # Como cadastrar editais, verticalizar e usar o leitor
-│   ├── cronograma_e_google_agenda.md          # Geração de calendário RFC-5545 (.ics), eventos e status
-│   ├── retificacoes_e_robos_de_bancas.md      # Robô Cebraspe (API), FAPEC (scraper) e mesclagem não-destrutiva
-│   ├── monitoramento_diarios_e_whatsapp.md    # Como cadastrar nomes, fontes, rotinas cron e CallMeBot
-│   ├── deploy_homelab_e_dockge.md             # Orquestração local (docker-compose) e deploy no Mini PC (Dockge)
-│   └── limpeza_processed_urls.md              # Limpeza e reset do cache de URLs processadas no SQLite via Docker/local
+├── 📖 guias/                                  # Practical operation and usage manuals
+│   ├── central_editais_e_concursos.md         # How to register notices, verticalize, and use the reader
+│   ├── cronograma_e_google_agenda.md          # RFC-5545 (.ics) calendar generation, events, and status
+│   ├── retificacoes_e_robos_de_bancas.md      # Cebraspe bot (API), FAPEC (scraper), and non-destructive merge
+│   ├── monitoramento_diarios_e_whatsapp.md    # How to register names, sources, cron routines, and CallMeBot
+│   ├── deploy_homelab_e_dockge.md             # Local orchestration (docker-compose) and Mini PC deploy (Dockge)
+│   └── limpeza_processed_urls.md              # Cleaning and resetting processed URLs cache in SQLite via Docker/local
 │
-├── 🏛️ arquitetura/                            # Decisões fundamentais de engenharia e modelagem
-│   ├── modelagem_banco_de_dados.md            # Schema SQLite (results.db), tabelas e migrações defensivas
-│   ├── estrutura_de_diretorios_slugs.md       # Organização /uploads/editais/{slug}/ e resolução de caminhos
-│   ├── interface_streamlit_e_components.md    # Tema escuro, CSS customizado e componentes HTML isolados
-│   └── ciclo_de_vida_scrapers_e_parsers.md    # Engenharia dos scrapers (BeautifulSoup, pdfplumber, APIs)
+├── 🏛️ arquitetura/                            # Core engineering and modeling decisions
+│   ├── modelagem_banco_de_dados.md            # SQLite schema (results.db), tables, and defensive migrations
+│   ├── estrutura_de_diretorios_slugs.md       # /uploads/editais/{slug}/ organization and path resolution
+│   ├── interface_streamlit_e_components.md    # Dark theme, custom CSS, and isolated HTML components
+│   └── ciclo_de_vida_scrapers_e_parsers.md    # Scraper engineering (BeautifulSoup, pdfplumber, APIs)
 │
-├── 🧪 testes/                                 # Suíte de testes automatizados e integridade
-│   └── suite_de_testes_automatizados.md       # Manual do pytest, fixtures, mocks de rede e runner CLI
+├── 🧪 testes/                                 # Automated test suite and integrity
+│   └── suite_de_testes_automatizados.md       # Pytest manual, fixtures, network mocks, and CLI runner
 │
-└── 🚨 issues/                                 # Registro de roadmap, pendências e melhorias
-    └── convidados_google_agenda.md            # Documentação técnica da Issue #1 (Convidados no Google Agenda)
+└── 🚨 issues/                                 # Roadmap, pending items, and improvements record
+    └── convidados_google_agenda.md            # Technical documentation for Issue #1 (Google Calendar Guests)
 ```
 
 ---
 
-## 🚀 Acessos Rápidos Mais Utilizados
+## 🚀 Most Used Quick Links
 
-### 1. Central de Editais e Concursos
-- **Como cadastrar um concurso e extrair matérias:** [Guia da Central de Editais](guias/central_editais_e_concursos.md)
-- **Como sincronizar datas com o Google Agenda:** [Cronograma & Google Agenda (.ics)](guias/cronograma_e_google_agenda.md)
-- **Como verificar retificações automáticas nas bancas:** [Retificações & Robôs de Bancas](guias/retificacoes_e_robos_de_bancas.md)
+### 1. Exam Notices & Contests Hub
+- **How to register an exam and extract subjects:** [Exam Notices Hub Guide](guias/central_editais_e_concursos.md)
+- **How to sync dates with Google Calendar:** [Schedule & Google Calendar (.ics)](guias/cronograma_e_google_agenda.md)
+- **How to check automatic board amendments:** [Amendments & Exam Board Bots](guias/retificacoes_e_robos_de_bancas.md)
 
-### 2. Monitoramento de Diários e Notificações
-- **Como configurar o CallMeBot WhatsApp:** [Monitoramento & WhatsApp](guias/monitoramento_diarios_e_whatsapp.md#2-configuração-do-whatsapp-callmebot)
-- **Como programar horários de varredura:** [Agendamento Automático (Cron)](guias/monitoramento_diarios_e_whatsapp.md#3-agendamento-automático-cron)
+### 2. Gazettes Monitoring & Notifications
+- **How to configure CallMeBot WhatsApp:** [Monitoring & WhatsApp](guias/monitoramento_diarios_e_whatsapp.md#2-configuração-do-whatsapp-callmebot)
+- **How to schedule scan times:** [Automatic Scheduling (Cron)](guias/monitoramento_diarios_e_whatsapp.md#3-agendamento-automático-cron)
 
-### 3. Arquitetura e Engenharia
-- **Modelagem do SQLite:** [Modelagem do Banco de Dados](arquitetura/modelagem_banco_de_dados.md)
-- **Estrutura de pastas dos editais:** [Estrutura de Slugs & Uploads](arquitetura/estrutura_de_diretorios_slugs.md)
-- **Interface e componentes Streamlit:** [Interface Streamlit & Components](arquitetura/interface_streamlit_e_components.md)
-- **Scrapers e parsers de PDFs:** [Ciclo de Vida de Scrapers & Parsers](arquitetura/ciclo_de_vida_scrapers_e_parsers.md)
+### 3. Architecture & Engineering
+- **SQLite Modeling:** [Database Modeling](arquitetura/modelagem_banco_de_dados.md)
+- **Exam Notices Folder Structure:** [Slugs & Uploads Structure](arquitetura/estrutura_de_diretorios_slugs.md)
+- **Streamlit UI and Components:** [Streamlit UI & Components](arquitetura/interface_streamlit_e_components.md)
+- **Scrapers and PDF Parsers:** [Scrapers & Parsers Lifecycle](arquitetura/ciclo_de_vida_scrapers_e_parsers.md)
 
-### 4. Operação Técnica, Testes e Issues
-- **Como rodar todos os testes automatizados:** [Suíte de Testes](testes/suite_de_testes_automatizados.md)
-- **Subir aplicação via Docker / Homelab:** [Deploy Homelab & Dockge](guias/deploy_homelab_e_dockge.md)
-- **Resetar cache de leitura de diários oficiais:** [Limpeza de URLs Processadas](guias/limpeza_processed_urls.md)
-- **Issue #1 (Convidados no Google Agenda):** [Convidados no Google Agenda (.ics)](issues/convidados_google_agenda.md)
-
+### 4. Technical Operations, Tests & Issues
+- **How to run all automated tests:** [Automated Test Suite](testes/suite_de_testes_automatizados.md)
+- **Start app via Docker / Homelab:** [Homelab & Dockge Deploy](guias/deploy_homelab_e_dockge.md)
+- **Reset official gazettes reading cache:** [Processed URLs Cleanup](guias/limpeza_processed_urls.md)
+- **Issue #1 (Google Calendar Guests):** [Google Calendar Guests (.ics)](issues/convidados_google_agenda.md)

@@ -144,6 +144,7 @@ Antes de encerrar qualquer tarefa de alteração no repositório, confirme obrig
 - [ ] **Permissões executáveis**: novos scripts `.sh` criados possuem `chmod +x` quando aplicável.
 - [ ] **Suíte de testes verde**: `pytest tests/ -v` executado com **0 falhas e 0 erros** (incluindo SecOps e `test_docs_governance.py`).
 - [ ] **Sincronia de guias (`doc-ref`)**: se `git diff` alterou comportamento visível, verifique `rg 'doc-ref:' Docs/` e atualize os guias impactados.
+- [ ] **Documentação Bilíngue Obrigatória (EN + PT-BR)**: toda nova documentação ou alteração em arquivos `.md` (`README.md` e `Docs/`) **DEVE** ser mantida sincronizada nos dois idiomas (**inglês** padrão + **português** `.pt-BR.md`), com seletor de idioma no topo e validação automatizada via `./scripts/check-docs-i18n.sh` e `tests/unit/test_docs_governance.py` antes de concluir qualquer tarefa.
 - [ ] **Conferência de workspace**: revisão de `git status -sb` e `git diff --stat`.
 - [ ] **Controle de versão manual**: **nunca executar `git commit` nem `git push` automaticamente** — sempre aguardar solicitação explícita do usuário.
 

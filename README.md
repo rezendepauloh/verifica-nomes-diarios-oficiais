@@ -1,140 +1,142 @@
-# 🔍 Verifica Nomes em Diários Oficiais & Central de Editais
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](README.pt-BR.md)
+
+# 🔍 Official Gazettes Name Monitor & Exam Notices Hub
 
 [![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB.svg)](https://www.python.org)
 [![Streamlit](https://img.shields.io/badge/UI-Streamlit%20Dark-FF4B4B.svg)](https://streamlit.io)
 [![Database](https://img.shields.io/badge/Database-SQLite%203-003B57.svg)](https://www.sqlite.org)
 [![Docker](https://img.shields.io/badge/Docker-Compose%20%2B%20Dockge-2496ED.svg)](https://www.docker.com)
-[![SecOps](https://img.shields.io/badge/SecOps-Fail--Closed-2ea44f.svg)](#6-segurança-hardening--secops)
+[![SecOps](https://img.shields.io/badge/SecOps-Fail--Closed-2ea44f.svg)](#6-security-hardening--secops)
 [![Docs as Code](https://img.shields.io/badge/Governance-Docs%20as%20Code-6f42c1.svg)](Docs/README.md)
 
-> Plataforma completa em **Python + Streamlit + SQLite** para monitoramento automatizado de nomes em diários oficiais e planejamento inteligente de editais de concursos públicos — com robô de retificações multi-bancas, leitor embutido Mozilla PDF.js, exportação `.ics` para Google Agenda, alertas consolidados no WhatsApp (CallMeBot) e arquitetura endurecida **SecOps Fail-Closed**.
+> Complete **Python + Streamlit + SQLite** platform for automated name monitoring in official gazettes and intelligent public exam notice planning — featuring a multi-board amendment bot, embedded Mozilla PDF.js reader, `.ics` export for Google Calendar, consolidated WhatsApp alerts (CallMeBot), and a hardened **SecOps Fail-Closed** architecture.
 
 ---
 
-## 📋 Sumário
-1. [Destaques & Funcionalidades](#-destaques--funcionalidades)
-   - [1. Monitoramento Automatizado de Diários Oficiais](#1-monitoramento-automatizado-de-diários-oficiais)
-   - [2. Central de Editais & Planejamento de Concursos](#2-central-de-editais--planejamento-de-concursos)
-   - [3. Robô de Retificações & Integração com Bancas](#3-robô-de-retificações--integração-com-bancas)
-   - [4. Cronograma Inteligente & Google Agenda (.ics)](#4-cronograma-inteligente--google-agenda-ics)
-   - [5. Notificações WhatsApp (CallMeBot) & Cron](#5-notificações-whatsapp-callmebot--cron)
-   - [6. Segurança, Hardening & SecOps](#6-segurança-hardening--secops)
-2. [Central de Documentação Técnica (`Docs/`)](#-central-de-documentação-técnica-docs)
-3. [Estrutura do Repositório & Módulos](#️-estrutura-do-repositório--módulos)
-4. [Guia de Uso, Instalação & Execução](#️-guia-de-uso-instalação--execução)
-5. [Créditos & Projetos de Código Aberto](#-créditos--projetos-de-código-aberto)
-6. [Governança & Protocolo para Agentes de IA](#-governança--protocolo-para-agentes-de-ia)
+## 📋 Table of Contents
+1. [Highlights & Features](#-highlights--features)
+   - [1. Automated Official Gazettes Monitoring](#1-automated-official-gazettes-monitoring)
+   - [2. Exam Notices Hub & Study Planning](#2-exam-notices-hub--study-planning)
+   - [3. Amendment Bot & Exam Board Integration](#3-amendment-bot--exam-board-integration)
+   - [4. Smart Schedule & Google Calendar (.ics)](#4-smart-schedule--google-calendar-ics)
+   - [5. WhatsApp Notifications (CallMeBot) & Cron](#5-whatsapp-notifications-callmebot--cron)
+   - [6. Security, Hardening & SecOps](#6-security-hardening--secops)
+2. [Technical Documentation Hub (`Docs/`)](#-technical-documentation-hub-docs)
+3. [Repository Structure & Modules](#️-repository-structure--modules)
+4. [Usage, Installation & Execution Guide](#️-usage-installation--execution-guide)
+5. [Credits & Open Source Projects](#-credits--open-source-projects)
+6. [Governance & AI Agent Protocol](#-governance--ai-agent-protocol)
 
 ---
 
-## 🚀 Destaques & Funcionalidades
+## 🚀 Highlights & Features
 
-### 1. Monitoramento Automatizado de Diários Oficiais
-* **Múltiplas Fontes Oficiais**: Varredura incremental em diários oficiais da União, estados, municípios e portais de concursos/atos normativos (`src/scrapers/engine.py`).
-* **Persistência Incremental & Cache**: Ocorrências, histórico de execuções e URLs já processadas (`processed_urls`) armazenados em SQLite relacional (`data/results.db`) com migrações defensivas.
-* **Dashboard Interativo**: Paginação configurável, filtros contextuais na barra lateral, cards métricos em formato PT-BR e modal de inspeção detalhada (`src/components/details_modal.py`).
+### 1. Automated Official Gazettes Monitoring
+* **Multiple Official Sources**: Incremental scanning across federal, state, and municipal official gazettes as well as exam/normative portals (`src/scrapers/engine.py`).
+* **Incremental Persistence & Cache**: Occurrences, execution history, and already-processed URLs (`processed_urls`) stored in relational SQLite (`data/results.db`) with defensive migrations.
+* **Interactive Dashboard**: Configurable pagination, contextual sidebar filters, PT-BR formatted metric cards, and a detailed inspection modal (`src/components/details_modal.py`).
 
-### 2. Central de Editais & Planejamento de Concursos
-* **Extração Híbrida (Local + IA)**: Parsing de textos e tabelas via `pdfplumber` (`src/editais/pdf_parser.py`), heurísticas/regex locais (`src/editais/extractor_local.py`) e refinamento opcional com **Google Gemini API** (`src/editais/extractor_ai.py`).
-* **Edital Verticalizado Interativo**: Controle granular por tópico (Teoria, Resumo, Questões e Revisões) com métricas de progresso em tempo real.
-* **Leitor de PDFs Embutido**: Integração local com **Mozilla PDF.js** (`src/setup_pdfjs.py`), carregamento seguro em base64 via `postMessage` e modo **Maximizar Janela** (`100vw`/`100vh`).
+### 2. Exam Notices Hub & Study Planning
+* **Hybrid Extraction (Local + AI)**: Text and table parsing via `pdfplumber` (`src/editais/pdf_parser.py`), local heuristics/regex (`src/editais/extractor_local.py`), and optional refinement with **Google Gemini API** (`src/editais/extractor_ai.py`).
+* **Interactive Verticalized Syllabus**: Granular per-topic tracking (Theory, Summary, Practice Questions, and Reviews) with real-time progress metrics.
+* **Embedded PDF Reader**: Local integration with **Mozilla PDF.js** (`src/setup_pdfjs.py`), secure base64 loading via `postMessage`, and **Maximize Window** mode (`100vw`/`100vh`).
 
-### 3. Robô de Retificações & Integração com Bancas
-* **APIs & Scrapers Especializados**: Integração com APIs REST oficiais de bancas, scrapers dedicados para portais de concursos e crawler genérico com `BeautifulSoup`.
-* **Mesclagem Não-Destrutiva**: Atualiza apenas eventos retificados (marcando `[Retificado]`) e anexa novos tópicos sem **jamais** zerar o progresso de estudo concluído.
+### 3. Amendment Bot & Exam Board Integration
+* **Specialized APIs & Scrapers**: Integration with official exam board REST APIs, dedicated scrapers for exam portals, and a generic `BeautifulSoup` crawler.
+* **Non-Destructive Merging**: Updates only amended events (marking `[Retificado]`) and appends new topics without **ever** resetting completed study progress.
 
-### 4. Cronograma Inteligente & Google Agenda (.ics)
-* **Situação Dinâmica**: Cálculo automático de status (*Concluído*, *Em Andamento*, *Hoje*, *Previsto*) com fatiamento semântico de períodos.
-* **Exportação RFC-5545**: Geração de arquivos `.ics` prontos para o Google Agenda, exportação `.csv` e atalhos de 1 clique para agendamento web (`src/editais/calendar_utils.py`).
+### 4. Smart Schedule & Google Calendar (.ics)
+* **Dynamic Status**: Automatic status calculation (*Completed*, *In Progress*, *Today*, *Scheduled*) with semantic period splitting.
+* **RFC-5545 Export**: Generation of `.ics` files ready for Google Calendar, `.csv` export, and 1-click shortcuts for web scheduling (`src/editais/calendar_utils.py`).
 
-### 5. Notificações WhatsApp (CallMeBot) & Cron
-* **Alertas Consolidados (Digest)**: Agrupa múltiplas ocorrências por pessoa em uma única mensagem e trata rate limits da API do CallMeBot (`src/notifications/callmebot.py`).
-* **Alertas de Prazos de Concursos**: Monitoramento automático de datas críticas do cronograma com sub-aba dedicada **Alertas de Concursos** em Configurações (`src/editais/notifications.py`).
-* **Agendador Autônomo**: Execução periódica em segundo plano respeitando o fuso horário configurado em `TZ` (`src/scheduler/engine.py`).
+### 5. WhatsApp Notifications (CallMeBot) & Cron
+* **Consolidated Alerts (Digest)**: Groups multiple occurrences per person into a single message and handles CallMeBot API rate limits (`src/notifications/callmebot.py`).
+* **Exam Deadline Alerts**: Automatic monitoring of critical schedule dates with a dedicated **Alertas de Concursos** sub-tab in Settings (`src/editais/notifications.py`).
+* **Autonomous Scheduler**: Periodic background execution respecting the timezone configured in `TZ` (`src/scheduler/engine.py`).
 
-### 6. Segurança, Hardening & SecOps
-* **Zero Secrets/PII no Git**: Chaves CallMeBot/Gemini, telefones, e-mails, IDs de agenda e IPs de Homelab ficam exclusivamente no `.env` (`chmod 600`), auditado continuamente por `tests/unit/test_security.py`.
-* **Travas Fail-Closed**: `Dockerfile`, `docker-compose.yml`, `00-iniciar.sh` e `src/security.py` recusam inicialização ou deploy caso variáveis obrigatórias (`PORT`, credenciais quando `APP_AUTH_REQUIRED=true` ou `HOMELAB_*`) estejam ausentes.
-* **Container & WebUI Endurecidos**: Bind estrito em `127.0.0.1:${PORT}:${PORT}`, usuário não-privilegiado (`appuser`), `no-new-privileges:true`, XSRF/CORS habilitados, validação de `Host` header, Rate Limiting (`HTTP 429`), anti-SSRF, anti-Path Traversal e anti-Zip-Bomb/Zip-Slip.
+### 6. Security, Hardening & SecOps
+* **Zero Secrets/PII in Git**: CallMeBot/Gemini keys, phone numbers, emails, calendar IDs, and Homelab IPs live exclusively in `.env` (`chmod 600`), continuously audited by `tests/unit/test_security.py`.
+* **Fail-Closed Guards**: `Dockerfile`, `docker-compose.yml`, `00-iniciar.sh`, and `src/security.py` refuse startup or deployment if required variables (`PORT`, credentials when `APP_AUTH_REQUIRED=true`, or `HOMELAB_*`) are missing.
+* **Hardened Container & WebUI**: Strict bind on `127.0.0.1:${PORT}:${PORT}`, non-privileged user (`appuser`), `no-new-privileges:true`, XSRF/CORS enabled, `Host` header validation, Rate Limiting (`HTTP 429`), anti-SSRF, anti-Path Traversal, and anti-Zip-Bomb/Zip-Slip.
 
 ---
 
-## 📚 Central de Documentação Técnica (`Docs/`)
+## 📚 Technical Documentation Hub (`Docs/`)
 
-Toda a engenharia, arquitetura e operação do projeto está organizada no diretório [`Docs/`](Docs/README.md) sob governança automática **Docs as Code**:
+All engineering, architecture, and operational guides are organized in [`Docs/`](Docs/README.md) under automated **Docs as Code** governance:
 
-| Categoria | Documento | Descrição |
+| Category | Document | Description |
 | :--- | :--- | :--- |
-| 📖 **Guias** | [Central de Editais e Concursos](Docs/guias/central_editais_e_concursos.md) | Cadastro de concursos, verticalização e leitor de PDFs |
-| 📅 **Guias** | [Cronograma & Google Agenda](Docs/guias/cronograma_e_google_agenda.md) | Fatiamento de períodos, padrão de títulos e exportação `.ics` |
-| 🤖 **Guias** | [Robô de Retificações & Bancas](Docs/guias/retificacoes_e_robos_de_bancas.md) | APIs de bancas, scrapers dedicados e mesclagem não-destrutiva |
-| 📡 **Guias** | [Monitoramento, Cron & WhatsApp](Docs/guias/monitoramento_diarios_e_whatsapp.md) | Nomes monitorados, agendamento cron e alertas CallMeBot |
-| 🚀 **Guias** | [Deploy Homelab & Dockge](Docs/guias/deploy_homelab_e_dockge.md) | Fluxo automatizado de deploy no Mini PC via Docker Compose |
-| 🧹 **Guias** | [Limpeza de URLs Processadas](Docs/guias/limpeza_processed_urls.md) | Reset do cache `processed_urls` no SQLite via Docker ou local |
-| 🏛️ **Arquitetura** | [Estrutura de Slugs & Uploads](Docs/arquitetura/estrutura_de_diretorios_slugs.md) | Organização em `uploads/editais/{slug}/` e nomes amigáveis |
-| 🏛️ **Arquitetura** | [Modelagem do Banco de Dados](Docs/arquitetura/modelagem_banco_de_dados.md) | Schemas SQLite (`results.db`) e histórico de documentos |
-| 🎨 **Arquitetura** | [Interface Streamlit & Componentes](Docs/arquitetura/interface_streamlit_e_components.md) | Tema escuro, abas principais e componentes HTML isolados |
-| ⚙️ **Arquitetura** | [Ciclo de Vida de Scrapers & Parsers](Docs/arquitetura/ciclo_de_vida_scrapers_e_parsers.md) | Motores de raspagem, segurança de entrada e pipeline de PDFs |
-| 🧪 **Testes** | [Suíte de Testes Automatizados](Docs/testes/suite_de_testes_automatizados.md) | Execução com pytest, mocks offline, SecOps e Docs as Code |
-| 🚨 **Issues** | [Issue #1 — Convidados Google Agenda](Docs/issues/convidados_google_agenda.md) | Registro técnico da pendência de convidados via `.ics` |
-| 🤖 **Agentes** | [Diretrizes para Agentes de IA (AGENTS.md)](AGENTS.md) | Protocolo de engenharia, regras críticas e Definition of Done |
+| 📖 **Guides** | [Exam Notices & Contests Hub](Docs/guias/central_editais_e_concursos.md) | Exam registration, verticalization, and PDF reader |
+| 📅 **Guides** | [Schedule & Google Calendar](Docs/guias/cronograma_e_google_agenda.md) | Period splitting, title standards, and `.ics` export |
+| 🤖 **Guides** | [Amendment Bot & Exam Boards](Docs/guias/retificacoes_e_robos_de_bancas.md) | Board APIs, dedicated scrapers, and non-destructive merge |
+| 📡 **Guides** | [Monitoring, Cron & WhatsApp](Docs/guias/monitoramento_diarios_e_whatsapp.md) | Monitored names, cron scheduling, and CallMeBot alerts |
+| 🚀 **Guides** | [Homelab & Dockge Deploy](Docs/guias/deploy_homelab_e_dockge.md) | Automated Mini PC deployment flow via Docker Compose |
+| 🧹 **Guides** | [Processed URLs Cleanup](Docs/guias/limpeza_processed_urls.md) | Resetting `processed_urls` cache in SQLite via Docker or locally |
+| 🏛️ **Architecture** | [Slugs & Uploads Structure](Docs/arquitetura/estrutura_de_diretorios_slugs.md) | Organization in `uploads/editais/{slug}/` and friendly names |
+| 🏛️ **Architecture** | [Database Modeling](Docs/arquitetura/modelagem_banco_de_dados.md) | SQLite schemas (`results.db`) and document history |
+| 🎨 **Architecture** | [Streamlit UI & Components](Docs/arquitetura/interface_streamlit_e_components.md) | Dark theme, main tabs, and isolated HTML components |
+| ⚙️ **Architecture** | [Scrapers & Parsers Lifecycle](Docs/arquitetura/ciclo_de_vida_scrapers_e_parsers.md) | Scraping engines, input security, and PDF pipeline |
+| 🧪 **Tests** | [Automated Test Suite](Docs/testes/suite_de_testes_automatizados.md) | Running pytest, offline mocks, SecOps, and Docs as Code |
+| 🚨 **Issues** | [Issue #1 — Google Calendar Guests](Docs/issues/convidados_google_agenda.md) | Technical record of pending guest support via `.ics` |
+| 🤖 **Agents** | [AI Agent Guidelines (AGENTS.md)](AGENTS.md) | Engineering protocol, critical rules, and Definition of Done |
 
 ---
 
-## 🗂️ Estrutura do Repositório & Módulos
+## 🗂️ Repository Structure & Modules
 
 ```text
-├── app.py                      # Ponto de entrada Streamlit (navegação entre abas)
-├── AGENTS.md                   # Protocolo obrigatório para agentes de IA (Antigravity/Claude/Gemini)
-├── Docs/                       # Central unificada de documentação técnica e guias
-├── .env-example                # Template documentado de todas as variáveis de ambiente
-├── 00-iniciar.sh               # CLI unificado para Linux/WSL (Docker, Testes e Homelab)
-├── 00-iniciar.cmd              # Script de inicialização rápida para Windows
-├── pyproject.toml              # Manifesto de dependências e grupos dev gerenciado pelo uv
-├── uv.lock                     # Lockfile determinístico de dependências Python (uv)
-├── Dockerfile                  # Imagem Docker endurecida (uv sync --frozen, Fail-Closed PORT)
-├── docker-compose.yml          # Orquestrador local com bind restrito (127.0.0.1:${PORT}:${PORT})
-├── docker-compose.server.yml   # Orquestrador para deploy no Homelab / Mini PC (Dockge)
+├── app.py                      # Streamlit entry point (tab navigation)
+├── AGENTS.md                   # Mandatory protocol for AI agents (Antigravity/Claude/Gemini)
+├── Docs/                       # Unified technical documentation and guides hub
+├── .env-example                # Documented template for all environment variables
+├── 00-iniciar.sh               # Unified CLI for Linux/WSL (Docker, Tests, and Homelab)
+├── 00-iniciar.cmd              # Quick start script for Windows
+├── pyproject.toml              # Dependency manifest and dev groups managed by uv
+├── uv.lock                     # Deterministic Python dependency lockfile (uv)
+├── Dockerfile                  # Hardened Docker image (uv sync --frozen, Fail-Closed PORT)
+├── docker-compose.yml          # Local orchestrator with restricted bind (127.0.0.1:${PORT}:${PORT})
+├── docker-compose.server.yml   # Orchestrator for Homelab / Mini PC deployment (Dockge)
 ├── data/
-│   └── results.db              # Banco de dados SQLite persistente (permissão 0600)
+│   └── results.db              # Persistent SQLite database (0600 permissions)
 ├── uploads/
 │   └── editais/
-│       └── {slug_concurso}/    # Editais originais e retificações organizados por concurso
+│       └── {slug_concurso}/    # Original notices and amendments organized by exam
 ├── assets/
-│   └── css/styles.css          # Folhas de estilo personalizadas (Tema escuro)
-├── tests/                      # Suíte de testes automatizados (pytest + SecOps + Docs as Code)
-│   ├── conftest.py             # Fixtures e isolamento de banco temporário
-│   ├── test_helpers.py         # Mocks universais portáveis para execução offline/sandbox
-│   ├── run_all.py              # Runner de testes standalone colorido
-│   ├── unit/                   # Testes unitários (segurança, governança docs, core, editais, banco, scrapers, scheduler)
-│   └── integration/            # Testes de integração de fluxo
+│   └── css/styles.css          # Custom stylesheets (Dark theme)
+├── tests/                      # Automated test suite (pytest + SecOps + Docs as Code)
+│   ├── conftest.py             # Fixtures and temporary database isolation
+│   ├── test_helpers.py         # Portable universal mocks for offline/sandbox execution
+│   ├── run_all.py              # Colored standalone test runner
+│   ├── unit/                   # Unit tests (security, docs governance, core, editais, db, scrapers, scheduler)
+│   └── integration/            # End-to-end flow integration tests
 └── src/
-    ├── config.py               # Constantes, timezone, slugs validados e diretórios
-    ├── security.py             # Núcleo SecOps (Fail-Closed, SSRF, Zip-Bomb, Path Traversal, Auth/RateLimit)
-    ├── logger.py               # Logging centralizado com loguru
-    ├── terminal.py             # Utilitários de saída colorida ANSI
-    ├── run_scan.py             # Executor CLI de varreduras em diários oficiais
-    ├── setup_pdfjs.py          # Instalador local seguro do visualizador Mozilla PDF.js
-    ├── components/             # Componentes modulares (header, sidebar, subtabs, metric_cards, metrics, pagination, scan_control, details_modal)
-    ├── database/               # Camada SQLite (CRUD de ocorrências, nomes e editais)
-    ├── scrapers/               # Motores de busca em diários oficiais e portais públicos
-    ├── notifications/          # Integração com WhatsApp (callmebot.py)
-    ├── scheduler/              # Agendador cron autônomo em segundo plano (engine.py)
-    ├── editais/                # Módulo da Central de Editais
-    │   ├── pdf_parser.py       # Extração de textos e tabelas via pdfplumber
-    │   ├── extractor_local.py  # Regex e heurísticas para cronograma e verticalizado
-    │   ├── extractor_ai.py     # Refinamento opcional com Gemini IA
-    │   ├── calendar_utils.py   # Gerador .ics RFC-5545 e status dinâmico
-    │   ├── notifications.py    # Alertas automáticos de prazos de cronograma via WhatsApp
-    │   └── updater.py          # Robô multi-bancas (APIs/scrapers) e mesclagem não-destrutiva
-    └── tabs/                   # Telas Streamlit (dashboard, editais, configuracoes)
+    ├── config.py               # Constants, timezone, validated slugs, and directories
+    ├── security.py             # SecOps core (Fail-Closed, SSRF, Zip-Bomb, Path Traversal, Auth/RateLimit)
+    ├── logger.py               # Centralized logging with loguru
+    ├── terminal.py             # ANSI colored terminal output utilities
+    ├── run_scan.py             # CLI runner for official gazette scans
+    ├── setup_pdfjs.py          # Secure local installer for Mozilla PDF.js viewer
+    ├── components/             # Modular UI components (header, sidebar, subtabs, metric_cards, metrics, pagination, scan_control, details_modal)
+    ├── database/               # SQLite layer (CRUD for occurrences, names, and notices)
+    ├── scrapers/               # Official gazettes and public portals search engines
+    ├── notifications/          # WhatsApp integration (callmebot.py)
+    ├── scheduler/              # Autonomous background cron scheduler (engine.py)
+    ├── editais/                # Exam Notices Hub module
+    │   ├── pdf_parser.py       # Text and table extraction via pdfplumber
+    │   ├── extractor_local.py  # Regex and heuristics for schedule and verticalized syllabus
+    │   ├── extractor_ai.py     # Optional refinement with Gemini AI
+    │   ├── calendar_utils.py   # RFC-5545 .ics generator and dynamic status
+    │   ├── notifications.py    # Automatic schedule deadline alerts via WhatsApp
+    │   └── updater.py          # Multi-board bot (APIs/scrapers) and non-destructive merge
+    └── tabs/                   # Streamlit screens (dashboard, editais, configuracoes)
 ```
 
 ---
 
-## ⚙️ Guia de Uso, Instalação & Execução
+## ⚙️ Usage, Installation & Execution Guide
 
-### 🚀 1. Clonar e Configurar o Ambiente (`.env` restrito)
+### 🚀 1. Clone and Configure Environment (restricted `.env`)
 ```bash
 git clone https://github.com/rezendepauloh/verifica-nomes-diarios-oficiais
 cd verifica-nomes-diarios-oficiais
@@ -142,27 +144,27 @@ cp .env-example .env
 chmod 600 .env
 ```
 
-### 🐳 2. Iniciar com Docker Compose
+### 🐳 2. Start with Docker Compose
 ```bash
 docker compose up -d --build
 ```
-Acesse o painel web em: `http://127.0.0.1:8504` (ou `http://localhost:8504`).
+Access the web dashboard at: `http://127.0.0.1:8504` (or `http://localhost:8504`).
 
-### 🛠️ 3. CLI Unificado (`00-iniciar.sh`)
+### 🛠️ 3. Unified CLI (`00-iniciar.sh`)
 ```bash
-./00-iniciar.sh               # Menu interativo (Docker, Logs, Testes e Deploy Homelab/Dockge)
-./00-iniciar.sh --start       # Inicia a aplicação Streamlit via Docker (aliases: -s, --run)
-./00-iniciar.sh --scan        # Dispara uma varredura manual via container
-./00-iniciar.sh --logs        # Exibe os logs em tempo real do container (alias: -l)
-./00-iniciar.sh --rebuild     # Reconstrói a imagem Docker sem cache (alias: -r)
-./00-iniciar.sh --down        # Para e remove os containers (alias: --stop)
-./00-iniciar.sh --deploy      # Executa deploy no Homelab / Mini PC via Dockge (alias: -dp)
-./00-iniciar.sh --test        # Executa a suíte completa de testes automatizados (alias: -t)
-./00-iniciar.sh --help        # Exibe a ajuda completa da CLI (alias: -h)
+./00-iniciar.sh               # Interactive menu (Docker, Logs, Tests, and Homelab/Dockge Deploy)
+./00-iniciar.sh --start       # Start the Streamlit app via Docker (aliases: -s, --run)
+./00-iniciar.sh --scan        # Trigger a manual scan via container
+./00-iniciar.sh --logs        # Show real-time container logs (alias: -l)
+./00-iniciar.sh --rebuild     # Rebuild Docker image without cache (alias: -r)
+./00-iniciar.sh --down        # Stop and remove containers (alias: --stop)
+./00-iniciar.sh --deploy      # Deploy to Homelab / Mini PC via Dockge (alias: -dp)
+./00-iniciar.sh --test        # Run the full automated test suite (alias: -t)
+./00-iniciar.sh --help        # Show full CLI help (alias: -h)
 ```
 
-### 🧪 4. Executar a Suíte de Testes Automatizados (com `uv`)
-Valida banco SQLite isolado, scrapers, retificações, segurança SecOps (`test_security.py`) e barreira **Docs as Code** (`test_docs_governance.py`):
+### 🧪 4. Run the Automated Test Suite (with `uv`)
+Validates isolated SQLite database, scrapers, amendments, SecOps security (`test_security.py`), and **Docs as Code** barrier (`test_docs_governance.py`):
 ```bash
 uv sync
 uv run pytest tests/ -v
@@ -170,24 +172,24 @@ uv run pytest tests/ -v
 
 ---
 
-## 🌟 Créditos & Projetos de Código Aberto
+## 🌟 Credits & Open Source Projects
 
-Esta plataforma é construída sobre projetos de código aberto de excelência:
+This platform is built on top of outstanding open source projects:
 
-| Projeto / Biblioteca | Uso no Sistema | Link Oficial |
+| Project / Library | Usage in System | Official Link |
 | :--- | :--- | :--- |
-| **uv (Astral)** | Gerenciamento ultrarrápido de pacotes, ambientes virtuais e lockfile (`uv.lock`) escrito em Rust | [astral-sh/uv](https://github.com/astral-sh/uv) |
-| **Streamlit** | Interface web interativa, abas, cards métricos e componentes HTML isolados | [streamlit/streamlit](https://github.com/streamlit/streamlit) |
-| **pdfplumber** | Extração estruturada de textos e tabelas de editais em PDF | [jsvine/pdfplumber](https://github.com/jsvine/pdfplumber) |
-| **Mozilla PDF.js** | Visualizador local embutido de PDFs de editais e retificações | [mozilla/pdf.js](https://github.com/mozilla/pdf.js) |
-| **BeautifulSoup 4** | Parsing HTML para scrapers de diários oficiais e bancas organizadoras | [Crummy BeautifulSoup](https://www.crummy.com/software/BeautifulSoup/) |
-| **Loguru** | Logging estruturado, colorido e com rotação automática | [Delgan/loguru](https://github.com/Delgan/loguru) |
-| **pytest** | Suíte de testes unitários, integração, auditoria SecOps e Docs as Code | [pytest-dev/pytest](https://github.com/pytest-dev/pytest) |
-| **CallMeBot API** | Envio leve de notificações e digests no WhatsApp | [callmebot.com](https://www.callmebot.com) |
-| **Docker & Dockge** | Containerização endurecida e orquestração no Homelab | [louislam/dockge](https://github.com/louislam/dockge) |
+| **uv (Astral)** | Ultra-fast package, virtualenv, and lockfile (`uv.lock`) manager written in Rust | [astral-sh/uv](https://github.com/astral-sh/uv) |
+| **Streamlit** | Interactive web UI, tabs, metric cards, and isolated HTML components | [streamlit/streamlit](https://streamlit.io) |
+| **pdfplumber** | Structured text and table extraction from PDF exam notices | [jsvine/pdfplumber](https://github.com/jsvine/pdfplumber) |
+| **Mozilla PDF.js** | Embedded local PDF viewer for exam notices and amendments | [mozilla/pdf.js](https://github.com/mozilla/pdf.js) |
+| **BeautifulSoup 4** | HTML parsing for official gazettes and exam board scrapers | [Crummy BeautifulSoup](https://www.crummy.com/software/BeautifulSoup/) |
+| **Loguru** | Structured, colored logging with automatic rotation | [Delgan/loguru](https://github.com/Delgan/loguru) |
+| **pytest** | Unit, integration, SecOps audit, and Docs as Code test suite | [pytest-dev/pytest](https://github.com/pytest-dev/pytest) |
+| **CallMeBot API** | Lightweight WhatsApp notifications and digests | [callmebot.com](https://www.callmebot.com) |
+| **Docker & Dockge** | Hardened containerization and Homelab orchestration | [louislam/dockge](https://github.com/louislam/dockge) |
 
 ---
 
-## 🤖 Governança & Protocolo para Agentes de IA
+## 🤖 Governance & AI Agent Protocol
 
-Este repositório adota **Docs as Code** e um protocolo rígido de engenharia descrito em [AGENTS.md](AGENTS.md), garantindo que toda alteração mantenha testes verdes (`0` falhas), documentação sincronizada, `.env-example` completo e zero exposição de segredos ou PII.
+This repository adopts **Docs as Code** and a strict engineering protocol described in [AGENTS.md](AGENTS.md), ensuring every change maintains green tests (`0` failures), synchronized bilingual documentation, complete `.env-example`, and zero exposure of secrets or PII.
