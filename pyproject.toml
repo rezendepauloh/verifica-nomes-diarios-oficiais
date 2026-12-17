@@ -1,6 +1,6 @@
 [project]
 name = "verifica-nomes-diarios-oficiais"
-version = "1.1.1"
+version = "1.1.2"
 description = "Plataforma de monitoramento de nomes em Diários Oficiais e Central de Editais de Concursos."
 readme = "README.md"
 requires-python = ">=3.12"

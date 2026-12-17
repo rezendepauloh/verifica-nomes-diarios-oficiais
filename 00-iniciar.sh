@@ -349,9 +349,9 @@ deploy_homelab() {
     echo -e "${C_GREEN}✅ Arquivos de ambiente (.env 0600) e stack compose configurados!${C_RESET}"
     echo ""
 
-    # 5. Executar Build e Up no Docker do servidor
+    # 5. Executar Build e Up no Docker do servidor (com fallback automático para sudo se sem permissão no socket)
     echo -e "${C_YELLOW}[5/5] Reiniciando aplicação com a nova build no servidor...${C_RESET}"
-    ssh "${SSH_OPTS[@]}" "${USER}@${HOST}" "cd '${DEST_DIR}' && docker compose up -d --build app"
+    ssh -t "${SSH_OPTS[@]}" "${USER}@${HOST}" "cd '${DEST_DIR}' && if docker info >/dev/null 2>&1; then docker compose up -d --build app; else sudo docker compose up -d --build app; fi"
 
     if [ $? -eq 0 ]; then
         echo ""
