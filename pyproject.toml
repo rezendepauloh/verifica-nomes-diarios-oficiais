@@ -1,11 +1,13 @@
 [project]
 name = "verifica-nomes-diarios-oficiais"
-version = "1.1.2"
+version = "2.0.0"
 description = "Plataforma de monitoramento de nomes em Diários Oficiais e Central de Editais de Concursos."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "streamlit>=1.30.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "python-multipart>=0.0.12",
     "pandas>=2.0.0",
     "requests>=2.31.0",
     "beautifulsoup4>=4.12.0",
@@ -16,6 +18,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pytest>=8.0.0",
+    "httpx>=0.27.0",
 ]
 
 [tool.uv]

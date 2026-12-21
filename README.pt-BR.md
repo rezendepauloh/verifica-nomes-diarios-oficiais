@@ -3,13 +3,13 @@
 # 🔍 Verifica Nomes em Diários Oficiais & Central de Editais
 
 [![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB.svg)](https://www.python.org)
-[![Streamlit](https://img.shields.io/badge/UI-Streamlit%20Dark-FF4B4B.svg)](https://streamlit.io)
+[![FastAPI](https://img.shields.io/badge/API-FastAPI%20%2B%20PWA-009688.svg)](https://fastapi.tiangolo.com)
 [![Database](https://img.shields.io/badge/Database-SQLite%203-003B57.svg)](https://www.sqlite.org)
 [![Docker](https://img.shields.io/badge/Docker-Compose%20%2B%20Dockge-2496ED.svg)](https://www.docker.com)
 [![SecOps](https://img.shields.io/badge/SecOps-Fail--Closed-2ea44f.svg)](#6-segurança-hardening--secops)
 [![Docs as Code](https://img.shields.io/badge/Governance-Docs%20as%20Code-6f42c1.svg)](Docs/README.pt-BR.md)
 
-> Plataforma completa em **Python + Streamlit + SQLite** para monitoramento automatizado de nomes em diários oficiais e planejamento inteligente de editais de concursos públicos — com robô de retificações multi-bancas, leitor embutido Mozilla PDF.js, exportação `.ics` para Google Agenda, alertas consolidados no WhatsApp (CallMeBot) e arquitetura endurecida **SecOps Fail-Closed**.
+> Plataforma completa em **Python + FastAPI + Vanilla JS (PWA) + SQLite** para monitoramento automatizado de nomes em diários oficiais e planejamento inteligente de editais de concursos públicos — com robô de retificações multi-bancas, leitor embutido Mozilla PDF.js, exportação `.ics` para Google Agenda, alertas consolidados no WhatsApp (CallMeBot), suporte Offline-First e arquitetura endurecida **SecOps Fail-Closed**.
 
 ---
 
@@ -75,7 +75,7 @@ Toda a engenharia, arquitetura e operação do projeto está organizada no diret
 | 🧹 **Guias** | [Limpeza de URLs Processadas](Docs/guias/limpeza_processed_urls.pt-BR.md) | Reset do cache `processed_urls` no SQLite via Docker ou local |
 | 🏛️ **Arquitetura** | [Estrutura de Slugs & Uploads](Docs/arquitetura/estrutura_de_diretorios_slugs.pt-BR.md) | Organização em `uploads/editais/{slug}/` e nomes amigáveis |
 | 🏛️ **Arquitetura** | [Modelagem do Banco de Dados](Docs/arquitetura/modelagem_banco_de_dados.pt-BR.md) | Schemas SQLite (`results.db`) e histórico de documentos |
-| 🎨 **Arquitetura** | [Interface Streamlit & Componentes](Docs/arquitetura/interface_streamlit_e_components.pt-BR.md) | Tema escuro, abas principais e componentes HTML isolados |
+| 🎨 **Arquitetura** | [Interface Web (FastAPI + Vanilla JS PWA)](Docs/arquitetura/interface_fastapi_pwa.pt-BR.md) | Tema escuro, API REST, UI em ES Modules e PWA Offline-First |
 | ⚙️ **Arquitetura** | [Ciclo de Vida de Scrapers & Parsers](Docs/arquitetura/ciclo_de_vida_scrapers_e_parsers.pt-BR.md) | Motores de raspagem, segurança de entrada e pipeline de PDFs |
 | 🧪 **Testes** | [Suíte de Testes Automatizados](Docs/testes/suite_de_testes_automatizados.pt-BR.md) | Execução com pytest, mocks offline, SecOps e Docs as Code |
 | 🚨 **Issues** | [Issue #1 — Convidados Google Agenda](Docs/issues/convidados_google_agenda.pt-BR.md) | Registro técnico da pendência de convidados via `.ics` |
@@ -86,7 +86,7 @@ Toda a engenharia, arquitetura e operação do projeto está organizada no diret
 ## 🗂️ Estrutura do Repositório & Módulos
 
 ```text
-├── app.py                      # Ponto de entrada Streamlit (navegação entre abas)
+├── web/                        # Frontend Vanilla JS (ES Modules) + CSS + PWA (manifest e sw.js)
 ├── AGENTS.md                   # Protocolo obrigatório para agentes de IA (Antigravity/Claude/Gemini)
 ├── Docs/                       # Central unificada de documentação técnica e guias
 ├── .env-example                # Template documentado de todas as variáveis de ambiente
@@ -129,7 +129,7 @@ Toda a engenharia, arquitetura e operação do projeto está organizada no diret
     │   ├── calendar_utils.py   # Gerador .ics RFC-5545 e status dinâmico
     │   ├── notifications.py    # Alertas automáticos de prazos de cronograma via WhatsApp
     │   └── updater.py          # Robô multi-bancas (APIs/scrapers) e mesclagem não-destrutiva
-    └── tabs/                   # Telas Streamlit (dashboard, editais, configuracoes)
+    └── api/                    # Camada REST FastAPI (main, auth, dashboard, editais, configuracoes)
 ```
 
 ---
@@ -153,7 +153,7 @@ Acesse o painel web em: `http://127.0.0.1:8504` (ou `http://localhost:8504`).
 ### 🛠️ 3. CLI Unificado (`00-iniciar.sh`)
 ```bash
 ./00-iniciar.sh               # Menu interativo (Docker, Logs, Testes e Deploy Homelab/Dockge)
-./00-iniciar.sh --start       # Inicia a aplicação Streamlit via Docker (aliases: -s, --run)
+./00-iniciar.sh --start       # Inicia a aplicação FastAPI + Vanilla JS (PWA) via Docker (aliases: -s, --run)
 ./00-iniciar.sh --scan        # Dispara uma varredura manual via container
 ./00-iniciar.sh --logs        # Exibe os logs em tempo real do container (alias: -l)
 ./00-iniciar.sh --rebuild     # Reconstrói a imagem Docker sem cache (alias: -r)
@@ -179,7 +179,7 @@ Esta plataforma é construída sobre projetos de código aberto de excelência:
 | Projeto / Biblioteca | Uso no Sistema | Link Oficial |
 | :--- | :--- | :--- |
 | **uv (Astral)** | Gerenciamento ultrarrápido de pacotes, ambientes virtuais e lockfile (`uv.lock`) escrito em Rust | [astral-sh/uv](https://github.com/astral-sh/uv) |
-| **Streamlit** | Interface web interativa, abas, cards métricos e componentes HTML isolados | [streamlit/streamlit](https://github.com/streamlit/streamlit) |
+| **FastAPI + Vanilla JS (PWA)** | API REST de alta performance, UI em ES Modules e Service Worker Offline-First | [fastapi/fastapi](https://github.com/fastapi/fastapi) |
 | **pdfplumber** | Extração estruturada de textos e tabelas de editais em PDF | [jsvine/pdfplumber](https://github.com/jsvine/pdfplumber) |
 | **Mozilla PDF.js** | Visualizador local embutido de PDFs de editais e retificações | [mozilla/pdf.js](https://github.com/mozilla/pdf.js) |
 | **BeautifulSoup 4** | Parsing HTML para scrapers de diários oficiais e bancas organizadoras | [Crummy BeautifulSoup](https://www.crummy.com/software/BeautifulSoup/) |

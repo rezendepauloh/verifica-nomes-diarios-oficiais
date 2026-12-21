@@ -1,0 +1,19 @@
+{
+  "name": "Verifica Diários & Central de Editais",
+  "short_name": "Verifica Diários",
+  "description": "Monitoramento de Diários Oficiais e Central de Editais de Concursos com suporte offline.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0e1117",
+  "theme_color": "#0e1117",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

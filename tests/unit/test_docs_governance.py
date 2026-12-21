@@ -197,7 +197,7 @@ class TestDocsGovernance(unittest.TestCase):
         env_read_pattern = re.compile(
             r"""(?:os\.getenv|os\.environ\.get|source_env\.get)\(\s*["']([A-Z][A-Z0-9_]+)["']"""
         )
-        code_files = [ROOT_DIR / "app.py"] + sorted((ROOT_DIR / "src").rglob("*.py"))
+        code_files = sorted((ROOT_DIR / "src").rglob("*.py"))
         missing_vars = set()
 
         for py_file in code_files:

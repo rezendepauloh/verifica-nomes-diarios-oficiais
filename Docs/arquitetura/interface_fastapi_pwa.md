@@ -1,11 +1,11 @@
-🌐 **Language / Idioma:** **English** | [Português (PT-BR)](interface_streamlit_e_components.pt-BR.md)
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](interface_fastapi_pwa.pt-BR.md)
 
-# 🎨 Streamlit UI, Dark Theme, and Modular Components
+# 🎨 Web UI Architecture (FastAPI + Vanilla JS PWA)
 
-<!-- doc-ref: src/components/pagination.py::paginate_items -->
+<!-- doc-ref: src/api/main.py::create_app -->
 <!-- doc-ref: src/config.py::get_concurso_slug -->
 
-This document describes the organization of the user interface (UI) layer built with **Streamlit** in `app.py`, `src/tabs/`, and `src/components/`.
+This document describes the organization of the user interface (UI) layer built with **FastAPI** (`src/api/`) and **HTML/CSS/JS Vanilla (ES Modules + PWA Offline-First)** in `web/`.
 
 ---
 
@@ -36,5 +36,5 @@ This document describes the organization of the user interface (UI) layer built 
 ## 3. Visual Aesthetics and HTML/JS Best Practices
 
 - **Official Palette**: Dark background (`#0e1117` / `#11141b`), accent blue (`#2563eb` / `#3b82f6`), and soft text (`#f3f4f6` / `#94a3b8`), defined in `assets/css/styles.css`.
-- **HTML Component Isolation**: To avoid `Minified React error #231` in Streamlit, complex interactive components (such as advanced tables and the PDF.js reader with base64 loading via `postMessage`) use `streamlit.components.v1.html` with native `addEventListener`, avoiding inline handlers (`onclick="..."`) in `st.markdown`.
+- **FastAPI + Vanilla JS (PWA)**: Interactive views (occurrences table, schedule, optimistic verticalized syllabus, and native Mozilla PDF.js reader with `100vw`/`100vh` maximize mode) are built with native ES Modules, `addEventListener`, IndexedDB offline sync queue, and a Service Worker (`web/sw.js`).
 - **PT-BR Formatting**: Numbers in cards and tables use a comma as the decimal separator and a dot as the thousands separator.

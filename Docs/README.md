@@ -24,7 +24,7 @@ Docs/
 ├── 🏛️ arquitetura/                            # Core engineering and modeling decisions
 │   ├── modelagem_banco_de_dados.md            # SQLite schema (results.db), tables, and defensive migrations
 │   ├── estrutura_de_diretorios_slugs.md       # /uploads/editais/{slug}/ organization and path resolution
-│   ├── interface_streamlit_e_components.md    # Dark theme, custom CSS, and isolated HTML components
+│   ├── interface_fastapi_pwa.md               # Dark theme, FastAPI REST API, Vanilla JS (ES Modules) & PWA
 │   └── ciclo_de_vida_scrapers_e_parsers.md    # Scraper engineering (BeautifulSoup, pdfplumber, APIs)
 │
 ├── 🧪 testes/                                 # Automated test suite and integrity
@@ -50,7 +50,7 @@ Docs/
 ### 3. Architecture & Engineering
 - **SQLite Modeling:** [Database Modeling](arquitetura/modelagem_banco_de_dados.md)
 - **Exam Notices Folder Structure:** [Slugs & Uploads Structure](arquitetura/estrutura_de_diretorios_slugs.md)
-- **Streamlit UI and Components:** [Streamlit UI & Components](arquitetura/interface_streamlit_e_components.md)
+- **Web UI (FastAPI + Vanilla JS PWA):** [Web UI Architecture](arquitetura/interface_fastapi_pwa.md)
 - **Scrapers and PDF Parsers:** [Scrapers & Parsers Lifecycle](arquitetura/ciclo_de_vida_scrapers_e_parsers.md)
 
 ### 4. Technical Operations, Tests & Issues

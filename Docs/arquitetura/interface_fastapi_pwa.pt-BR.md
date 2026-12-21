@@ -1,11 +1,11 @@
-🌐 **Idioma / Language:** [English](interface_streamlit_e_components.md) | **Português (PT-BR)**
+🌐 **Idioma / Language:** [English](interface_fastapi_pwa.md) | **Português (PT-BR)**
 
-# 🎨 Interface Streamlit, Tema Escuro e Componentes Modulares
+# 🎨 Arquitetura da Interface Web (FastAPI + Vanilla JS PWA)
 
-<!-- doc-ref: src/components/pagination.py::paginate_items -->
+<!-- doc-ref: src/api/main.py::create_app -->
 <!-- doc-ref: src/config.py::get_concurso_slug -->
 
-Este documento descreve a organização da camada de interface do usuário (UI) construída com **Streamlit** em `app.py`, `src/tabs/` e `src/components/`.
+Este documento descreve a organização da camada de interface do usuário (UI) construída com **FastAPI** (`src/api/`) e **HTML/CSS/JS Vanilla (ES Modules + PWA Offline-First)** em `web/`.
 
 ---
 
@@ -36,5 +36,5 @@ Este documento descreve a organização da camada de interface do usuário (UI) 
 ## 3. Estética Visual e Boas Práticas HTML/JS
 
 - **Paleta Oficial**: Fundo escuro (`#0e1117` / `#11141b`), azul de destaque (`#2563eb` / `#3b82f6`) e textos suaves (`#f3f4f6` / `#94a3b8`), definidos em `assets/css/styles.css`.
-- **Isolamento de Componentes HTML**: Para evitar o `Minified React error #231` no Streamlit, componentes interativos complexos (como tabelas avançadas e o leitor PDF.js com carregamento via `postMessage` em base64) utilizam `streamlit.components.v1.html` com `addEventListener` nativo, evitando handlers inline (`onclick="..."`) em `st.markdown`.
+- **FastAPI + Vanilla JS (PWA)**: As telas interativas (tabela de ocorrências, cronograma, edital verticalizado otimista e leitor nativo Mozilla PDF.js com modo maximizar `100vw`/`100vh`) são construídas com ES Modules nativos, `addEventListener`, fila offline em IndexedDB e Service Worker (`web/sw.js`).
 - **Formatação PT-BR**: Números em cards e tabelas utilizam vírgula como separador decimal e ponto como separador de milhar.

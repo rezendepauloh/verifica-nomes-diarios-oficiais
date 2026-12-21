@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f1117" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <title>Verifica Diários &amp; Central de Editais</title>
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <!-- Tela de Login (exibida apenas quando APP_AUTH_REQUIRED=true) -->
+  <section id="auth-gate" class="auth-gate hidden" aria-label="Autenticação">
+    <div class="auth-card">
+      <div class="auth-logo">🔍</div>
+      <h1>Acesso Restrito</h1>
+      <p class="muted">Informe a senha ou token configurado no ambiente (<code>.env</code>).</p>
+      <form id="login-form">
+        <label for="login-password">Senha / Token de Acesso</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+        <p id="login-error" class="error-text hidden"></p>
+        <button type="submit" class="btn btn-primary full-width">Entrar</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Shell Principal -->
+  <div id="app-shell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="sidebar-toggle" class="icon-btn" aria-label="Alternar barra lateral" title="Alternar barra lateral">☰</button>
+        <div class="dashboard-header-left">
+          <div class="title-row">
+            <h1 id="page-title" class="dashboard-title">📋 Monitoramento de Diários Oficiais</h1>
+            <span id="app-version" class="badge">v...</span>
+          </div>
+          <p id="page-subtitle" class="dashboard-subtitle">Rastreamento automatizado em tempo real de nomes de interesse.</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span id="net-status" class="status-pill online">● Online</span>
+        <span id="clock" class="clock">--:--:--</span>
+
+        <!-- Menu Dropdown Popover (padrão clássico) -->
+        <div class="menu-dropdown-wrap">
+          <button id="menu-dropdown-btn" class="btn menu-trigger" aria-haspopup="true" aria-expanded="false">
+            ☰ Menu ▾
+          </button>
+          <div id="menu-dropdown-panel" class="menu-popover hidden" role="menu">
+            <div class="menu-popover-title">📌 Módulos do Sistema</div>
+            <button class="menu-item nav-tab active" data-tab="dashboard" role="menuitem">📋 Painel &amp; Ocorrências</button>
+            <button class="menu-item nav-tab" data-tab="editais" role="menuitem">📚 Editais &amp; Concursos</button>
+            <button class="menu-item nav-tab" data-tab="configuracoes" role="menuitem">⚙️ Configurações &amp; Fontes</button>
+          </div>
+        </div>
+
+        <button id="logout-btn" class="btn btn-ghost hidden" title="Sair">Sair</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside id="sidebar" class="sidebar">
+        <div id="sidebar-content" class="sidebar-content">
+          <p class="muted">Filtros contextuais da aba ativa.</p>
+        </div>
+      </aside>
+
+      <main id="main-content" class="main-content" tabindex="-1">
+        <div class="card">
+          <h2>Inicializando...</h2>
+          <p class="muted">Conectando à API FastAPI...</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

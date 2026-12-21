@@ -1,0 +1,97 @@
+# -*- coding: utf-8 -*-
+"""Testes unitários da fundação FastAPI (Fase 1: health, auth Fail-Closed, headers e shell web)."""
+from __future__ import annotations
+
+from fastapi.testclient import TestClient
+
+from src.api.main import create_app
+
+
+def test_health_and_security_headers(monkeypatch):
+    monkeypatch.setenv("APP_AUTH_REQUIRED", "false")
+    app = create_app(start_scheduler=False)
+    with TestClient(app) as client:
+        resp = client.get("/api/health")
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["status"] == "ok"
+        assert body["auth_required"] is False
+        assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+        assert resp.headers.get("X-Frame-Options") == "SAMEORIGIN"
+
+
+def test_index_and_static_assets(monkeypatch):
+    monkeypatch.setenv("APP_AUTH_REQUIRED", "false")
+    app = create_app(start_scheduler=False)
+    with TestClient(app) as client:
+        resp_html = client.get("/")
+        assert resp_html.status_code == 200
+        assert "Verifica Diários" in resp_html.text
+
+        resp_css = client.get("/css/app.css")
+        assert resp_css.status_code == 200
+        assert "--bg-base" in resp_css.text
+
+        resp_js = client.get("/js/app.js")
+        assert resp_js.status_code == 200
+        assert "apiRequest" in resp_js.text
+
+
+def test_auth_login_logout_flow(monkeypatch):
+    monkeypatch.setenv("APP_AUTH_REQUIRED", "true")
+    monkeypatch.setenv("APP_ADMIN_PASSWORD", "super-secret-test-pass")
+    monkeypatch.delenv("APP_API_TOKEN", raising=False)
+
+    app = create_app(start_scheduler=False)
+    with TestClient(app) as client:
+        status_before = client.get("/api/auth/status").json()
+        assert status_before["auth_required"] is True
+        assert status_before["authenticated"] is False
+
+        bad_login = client.post("/api/auth/login", json={"password": "wrong"})
+        assert bad_login.status_code == 401
+
+        ok_login = client.post("/api/auth/login", json={"password": "super-secret-test-pass"})
+        assert ok_login.status_code == 200
+        assert ok_login.json()["authenticated"] is True
+        assert "vdo_session" in ok_login.cookies
+        assert "vdo_csrf" in ok_login.cookies
+
+        status_after = client.get("/api/auth/status").json()
+        assert status_after["authenticated"] is True
+
+        logout_resp = client.post("/api/auth/logout")
+        assert logout_resp.status_code == 200
+        assert logout_resp.json()["authenticated"] is False
+
+
+def test_auth_fail_closed_when_secrets_missing(monkeypatch):
+    monkeypatch.setenv("APP_AUTH_REQUIRED", "true")
+    monkeypatch.delenv("APP_ADMIN_PASSWORD", raising=False)
+    monkeypatch.delenv("APP_API_TOKEN", raising=False)
+
+    app = create_app(start_scheduler=False)
+    with TestClient(app) as client:
+        resp = client.post("/api/auth/login", json={"password": "anything"})
+        assert resp.status_code == 503
+
+
+def test_pwa_manifest_sw_and_icon(monkeypatch):
+    monkeypatch.setenv("APP_AUTH_REQUIRED", "false")
+    app = create_app(start_scheduler=False)
+    with TestClient(app) as client:
+        r_man = client.get("/manifest.webmanifest")
+        assert r_man.status_code == 200
+        assert r_man.json()["display"] == "standalone"
+
+        r_sw = client.get("/sw.js")
+        assert r_sw.status_code == 200
+        assert r_sw.headers.get("Service-Worker-Allowed") == "/"
+        assert "CACHE_STATIC" in r_sw.text
+
+        r_icon = client.get("/icon.svg")
+        assert r_icon.status_code == 200
+        assert "<svg" in r_icon.text
+
+        r_fav = client.get("/favicon.ico")
+        assert r_fav.status_code == 200
