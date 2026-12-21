@@ -35,6 +35,13 @@ O **Verifica Nomes em Diários Oficiais & Central de Editais de Concursos** é u
 │   ├── terminal.py             # Helpers de saída colorida ANSI para o terminal
 │   ├── run_scan.py             # Executor CLI de varreduras em diários oficiais
 │   ├── setup_pdfjs.py          # Instalador local seguro do visualizador Mozilla PDF.js
+│   ├── api/                    # Camada HTTP/REST FastAPI e autenticação WebUI
+│   │   ├── main.py             # App FastAPI, lifespan, /api/health e arquivos estáticos
+│   │   ├── auth.py             # Sessão cookie HttpOnly/SameSite + CSRF Fail-Closed
+│   │   └── routers/
+│   │       ├── configuracoes.py # Endpoints de nomes, fontes, agendamento, alertas e .env
+│   │       ├── dashboard.py    # Endpoints de ocorrências, métricas e controle de varredura
+│   │       └── editais.py      # Endpoints de editais, cronograma, verticalizado, PDF e retificações
 │   ├── components/             # Componentes modulares reutilizáveis de interface
 │   │   ├── header.py           # Cabeçalho com status, relógio e tema
 │   │   ├── sidebar.py          # Barra lateral com filtros contextuais para cada sub-aba
@@ -69,6 +76,10 @@ O **Verifica Nomes em Diários Oficiais & Central de Editais de Concursos** é u
 │   ├── test_helpers.py         # Mocks portáveis (offline/sandbox) e utilitários de asserção
 │   ├── run_all.py              # Runner de testes standalone
 │   ├── unit/                   # Testes unitários, SecOps e governança Docs as Code
+│   │   ├── test_api_configuracoes.py # Testes da API de Configurações (CRUD nomes/fontes/agenda)
+│   │   ├── test_api_core.py    # Testes da fundação FastAPI (health, auth Fail-Closed, headers e shell)
+│   │   ├── test_api_dashboard.py # Testes da API do Dashboard e controle de varredura
+│   │   ├── test_api_editais.py # Testes da API da Central de Editais (upload, verticalizado, .ics)
 │   │   ├── test_core_utils.py  # Utilitários centrais (config.py e terminal.py)
 │   │   ├── test_database.py
 │   │   ├── test_docs_governance.py # Barreira automática Docs as Code (índices, links, H1, .env-example)

@@ -47,7 +47,7 @@ COPY . .
 
 # Healthcheck usando a variável de ambiente PORT vinda do runtime (.env) com trava Fail-Closed
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD [ -n "${PORT}" ] && curl --fail http://127.0.0.1:${PORT}/_stcore/health || exit 1
+    CMD [ -n "${PORT}" ] && curl --fail http://127.0.0.1:${PORT}/api/health || exit 1
 
-# Inicia a aplicação Streamlit com verificação Fail-Closed obrigatória da variável PORT
-CMD ["sh", "-c", "[ -n \"${PORT}\" ] || { echo 'FATAL [Fail-Closed]: Variavel PORT ausente ou vazia!' >&2; exit 1; }; exec streamlit run app.py --server.port \"${PORT}\" --server.address 0.0.0.0"]
+# Inicia a aplicação FastAPI/Uvicorn com verificação Fail-Closed obrigatória da variável PORT
+CMD ["sh", "-c", "[ -n \"${PORT}\" ] || { echo 'FATAL [Fail-Closed]: Variavel PORT ausente ou vazia!' >&2; exit 1; }; exec uvicorn src.api.main:app --host 0.0.0.0 --port \"${PORT}\""]

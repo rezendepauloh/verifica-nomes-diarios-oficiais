@@ -23,10 +23,5 @@ services:
     environment:
       - TZ=${TZ:-America/Campo_Grande}
       - PORT=${PORT:?Variavel PORT obrigatoria no .env}
-      - STREAMLIT_SERVER_PORT=${PORT:?Variavel PORT obrigatoria no .env}
-      - STREAMLIT_SERVER_ADDRESS=0.0.0.0
-      - STREAMLIT_SERVER_HEADLESS=true
-      - STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
-      - STREAMLIT_SERVER_ENABLE_STATIC_SERVING=true
       - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
       - SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt

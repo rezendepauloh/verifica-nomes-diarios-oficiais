@@ -3,13 +3,13 @@
 # 🔍 Official Gazettes Name Monitor & Exam Notices Hub
 
 [![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB.svg)](https://www.python.org)
-[![Streamlit](https://img.shields.io/badge/UI-Streamlit%20Dark-FF4B4B.svg)](https://streamlit.io)
+[![FastAPI](https://img.shields.io/badge/API-FastAPI%20%2B%20PWA-009688.svg)](https://fastapi.tiangolo.com)
 [![Database](https://img.shields.io/badge/Database-SQLite%203-003B57.svg)](https://www.sqlite.org)
 [![Docker](https://img.shields.io/badge/Docker-Compose%20%2B%20Dockge-2496ED.svg)](https://www.docker.com)
 [![SecOps](https://img.shields.io/badge/SecOps-Fail--Closed-2ea44f.svg)](#6-security-hardening--secops)
 [![Docs as Code](https://img.shields.io/badge/Governance-Docs%20as%20Code-6f42c1.svg)](Docs/README.md)
 
-> Complete **Python + Streamlit + SQLite** platform for automated name monitoring in official gazettes and intelligent public exam notice planning — featuring a multi-board amendment bot, embedded Mozilla PDF.js reader, `.ics` export for Google Calendar, consolidated WhatsApp alerts (CallMeBot), and a hardened **SecOps Fail-Closed** architecture.
+> Complete **Python + FastAPI + Vanilla JS (PWA) + SQLite** platform for automated name monitoring in official gazettes and intelligent public exam notice planning — featuring a multi-board amendment bot, embedded Mozilla PDF.js reader, `.ics` export for Google Calendar, consolidated WhatsApp alerts (CallMeBot), Offline-First sync, and a hardened **SecOps Fail-Closed** architecture.
 
 ---
 
@@ -75,7 +75,7 @@ All engineering, architecture, and operational guides are organized in [`Docs/`]
 | 🧹 **Guides** | [Processed URLs Cleanup](Docs/guias/limpeza_processed_urls.md) | Resetting `processed_urls` cache in SQLite via Docker or locally |
 | 🏛️ **Architecture** | [Slugs & Uploads Structure](Docs/arquitetura/estrutura_de_diretorios_slugs.md) | Organization in `uploads/editais/{slug}/` and friendly names |
 | 🏛️ **Architecture** | [Database Modeling](Docs/arquitetura/modelagem_banco_de_dados.md) | SQLite schemas (`results.db`) and document history |
-| 🎨 **Architecture** | [Streamlit UI & Components](Docs/arquitetura/interface_streamlit_e_components.md) | Dark theme, main tabs, and isolated HTML components |
+| 🎨 **Architecture** | [Web UI (FastAPI + Vanilla JS PWA)](Docs/arquitetura/interface_fastapi_pwa.md) | Dark theme, REST API, ES Modules UI, and Offline-First PWA |
 | ⚙️ **Architecture** | [Scrapers & Parsers Lifecycle](Docs/arquitetura/ciclo_de_vida_scrapers_e_parsers.md) | Scraping engines, input security, and PDF pipeline |
 | 🧪 **Tests** | [Automated Test Suite](Docs/testes/suite_de_testes_automatizados.md) | Running pytest, offline mocks, SecOps, and Docs as Code |
 | 🚨 **Issues** | [Issue #1 — Google Calendar Guests](Docs/issues/convidados_google_agenda.md) | Technical record of pending guest support via `.ics` |
@@ -86,7 +86,7 @@ All engineering, architecture, and operational guides are organized in [`Docs/`]
 ## 🗂️ Repository Structure & Modules
 
 ```text
-├── app.py                      # Streamlit entry point (tab navigation)
+├── web/                        # Vanilla JS (ES Modules) + CSS + PWA (manifest & sw.js)
 ├── AGENTS.md                   # Mandatory protocol for AI agents (Antigravity/Claude/Gemini)
 ├── Docs/                       # Unified technical documentation and guides hub
 ├── .env-example                # Documented template for all environment variables
@@ -129,7 +129,7 @@ All engineering, architecture, and operational guides are organized in [`Docs/`]
     │   ├── calendar_utils.py   # RFC-5545 .ics generator and dynamic status
     │   ├── notifications.py    # Automatic schedule deadline alerts via WhatsApp
     │   └── updater.py          # Multi-board bot (APIs/scrapers) and non-destructive merge
-    └── tabs/                   # Streamlit screens (dashboard, editais, configuracoes)
+    └── api/                    # FastAPI REST layer (main, auth, dashboard, editais, configuracoes)
 ```
 
 ---
@@ -153,7 +153,7 @@ Access the web dashboard at: `http://127.0.0.1:8504` (or `http://localhost:8504`
 ### 🛠️ 3. Unified CLI (`00-iniciar.sh`)
 ```bash
 ./00-iniciar.sh               # Interactive menu (Docker, Logs, Tests, and Homelab/Dockge Deploy)
-./00-iniciar.sh --start       # Start the Streamlit app via Docker (aliases: -s, --run)
+./00-iniciar.sh --start       # Start the FastAPI + Vanilla JS (PWA) app via Docker (aliases: -s, --run)
 ./00-iniciar.sh --scan        # Trigger a manual scan via container
 ./00-iniciar.sh --logs        # Show real-time container logs (alias: -l)
 ./00-iniciar.sh --rebuild     # Rebuild Docker image without cache (alias: -r)
@@ -179,7 +179,7 @@ This platform is built on top of outstanding open source projects:
 | Project / Library | Usage in System | Official Link |
 | :--- | :--- | :--- |
 | **uv (Astral)** | Ultra-fast package, virtualenv, and lockfile (`uv.lock`) manager written in Rust | [astral-sh/uv](https://github.com/astral-sh/uv) |
-| **Streamlit** | Interactive web UI, tabs, metric cards, and isolated HTML components | [streamlit/streamlit](https://streamlit.io) |
+| **FastAPI + Vanilla JS (PWA)** | High-performance REST API, ES Modules UI, and Offline-First Service Worker | [fastapi/fastapi](https://github.com/fastapi/fastapi) |
 | **pdfplumber** | Structured text and table extraction from PDF exam notices | [jsvine/pdfplumber](https://github.com/jsvine/pdfplumber) |
 | **Mozilla PDF.js** | Embedded local PDF viewer for exam notices and amendments | [mozilla/pdf.js](https://github.com/mozilla/pdf.js) |
 | **BeautifulSoup 4** | HTML parsing for official gazettes and exam board scrapers | [Crummy BeautifulSoup](https://www.crummy.com/software/BeautifulSoup/) |

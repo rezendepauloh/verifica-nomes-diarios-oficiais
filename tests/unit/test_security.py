@@ -209,14 +209,13 @@ class TestInfrastructureSyntaxAndPermissions(unittest.TestCase):
             self.assertIn("127.0.0.1:${PORT:?", content, f"{fname} deve fazer bind estrito em 127.0.0.1 e exigir PORT (Fail-Closed)")
             self.assertIn("no-new-privileges:true", content, f"{fname} deve conter security_opt no-new-privileges:true")
 
-    def test_streamlit_config_enforces_xsrf_and_cors_and_hides_stacktraces(self):
-        cfg_path = ROOT_DIR / ".streamlit" / "config.toml"
-        self.assertTrue(cfg_path.exists())
-        content = cfg_path.read_text(encoding="utf-8")
-        self.assertIn("enableXsrfProtection = true", content)
-        self.assertIn("enableCORS = true", content)
-        self.assertIn("showErrorDetails = false", content)
-        self.assertNotIn("enableXsrfProtection = false", content)
+    def test_fastapi_webui_enforces_security_headers_and_csrf_cookies(self):
+        main_src = (ROOT_DIR / "src" / "api" / "main.py").read_text(encoding="utf-8")
+        auth_src = (ROOT_DIR / "src" / "api" / "auth.py").read_text(encoding="utf-8")
+        self.assertIn("get_security_headers", main_src)
+        self.assertIn("httponly=True", auth_src)
+        self.assertIn('samesite="lax"', auth_src)
+        self.assertIn("x-csrf-token", auth_src)
 
     def test_secure_filesystem_permissions_helper_and_real_files(self):
         with tempfile.TemporaryDirectory() as tmp:
