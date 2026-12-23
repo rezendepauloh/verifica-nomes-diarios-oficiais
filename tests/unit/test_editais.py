@@ -424,3 +424,71 @@ class TestCalendarUtils:
         assert "[CGU]" in ics
         assert "convidado@exemplo.com" in ics
         assert "END:VCALENDAR" in ics
+
+
+class TestFGVExtractor:
+    """Testes unitários para o extrator local no padrão FGV (RFB e similares)."""
+
+    def test_extract_cronograma_merged_cells(self):
+        from src.editais.extractor_local import extract_cronograma_from_tables
+
+        tables = [[
+            ["", "Evento", "", "", "Data / Período", ""],
+            ["Publicação do Edital", None, None, "18/12/2026", None, None],
+            ["Período de inscrições", None, None, "21/12/2026 a 04/02/2027", None, None],
+            ["Resultado preliminar dos pedidos de isenção", None, None, "19/01/2027", None, None],
+        ]]
+
+        items = extract_cronograma_from_tables(tables)
+        assert len(items) == 3
+        assert items[0]["evento"] == "Publicação do Edital"
+        assert items[0]["data_inicio"] == "18/12/2026"
+        assert items[1]["evento"] == "Período de inscrições"
+        assert items[1]["data_inicio"] == "21/12/2026 a 04/02/2027"
+        assert items[2]["data_fim"] == "19/01/2027"
+
+    def test_extract_fgv_verticalizado_by_cargo(self):
+        from src.editais.extractor_local import _extract_fgv_verticalizado
+
+        sample_text = (
+            "ANEXO I – CONTEÚDO PROGRAMÁTICO\n"
+            "AUDITOR-FISCAL\n"
+            "MÓDULO I – CONHECIMENTOS BÁSICOS\n"
+            "Língua Portuguesa: 1. Compreensão e interpretação de textos. "
+            "2. Tipos ou modos de organização textual. 2.1. Narração. 2.2. Descrição.\n"
+            "Direito Constitucional: 1. Teoria Geral do Estado. 2. Poderes do Estado.\n"
+            "MÓDULO II – CONHECIMENTOS ESPECÍFICOS\n"
+            "Direito Tributário: 1. Sistema Tributário Nacional. 1.1. Princípios.\n"
+            "ANALISTA-TRIBUTÁRIO\n"
+            "MÓDULO I – CONHECIMENTOS BÁSICOS\n"
+            "Língua Portuguesa: 1. Interpretação de texto.\n"
+        )
+
+        # Sem filtro: primeiro cargo (AUDITOR-FISCAL)
+        items_aud = _extract_fgv_verticalizado(sample_text)
+        discs_aud = list(dict.fromkeys(it["disciplina"] for it in items_aud))
+        assert discs_aud == ["Língua Portuguesa", "Direito Constitucional", "Direito Tributário"]
+        assert any(it["subtopico"].startswith("2.1 Narração") for it in items_aud)
+        assert not any("Interpretação de texto" == it["topico"].replace("1 ", "") for it in items_aud)
+
+        # Com filtro: ANALISTA-TRIBUTÁRIO
+        items_ana = _extract_fgv_verticalizado(sample_text, cargo_filtro="ANALISTA-TRIBUTÁRIO")
+        assert len(items_ana) == 1
+        assert items_ana[0]["disciplina"] == "Língua Portuguesa"
+
+    def test_strip_repeated_headers_footers(self):
+        from src.editais.extractor_local import strip_repeated_headers_footers
+
+        pages = [
+            {"text": f"EDITAL Nº 1/2026\nConteúdo único da página {i}\n{i} página(s) assinado digitalmente. Consulte a página de autenticação."}
+            for i in range(1, 6)
+        ]
+        cleaned = strip_repeated_headers_footers(pages, edge_lines=1)
+        assert len(cleaned) == 5
+        joined = "\n".join(cleaned)
+        assert "EDITAL Nº 1/2026" not in joined
+        assert "assinado digitalmente" not in joined
+        assert "Conteúdo único da página 1" in joined
+        assert "Conteúdo único da página 5" in joined
+
+

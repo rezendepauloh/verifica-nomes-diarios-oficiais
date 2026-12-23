@@ -386,6 +386,17 @@ function getCronoBadgeClass(situacao) {
   return "crono-badge-previsto";
 }
 
+function isDiaProvaEvent(evento) {
+  const s = String(evento || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+  const hasProva = /\bprova(s)?\b/.test(s);
+  const isAplicacao = /\b(aplicac|realizac|data da prova|provas objetiv|provas discursiv|prova objetiv|prova discursiv|prova pratic|prova oral)/.test(s);
+  const isExcluido = /\b(resultado|gabarito|recurso|local de prova|locais de prova|divulgac|consulta|espelho|nota|isenc|cartao|vista|correcao|atendimento)/.test(s);
+  return hasProva && isAplicacao && !isExcluido;
+}
+
 function renderCronograma(edital, cronograma) {
   return `
     <div class="actions-row">
@@ -398,13 +409,14 @@ function renderCronograma(edital, cronograma) {
           ${cronograma.length ? cronograma.map((c) => {
             const isRetif = String(c.evento || "").includes("[Retificado]");
             const isHoje = String(c.situacao || "").toLowerCase().includes("hoje");
+            const isDiaProva = isDiaProvaEvent(c.evento);
             const badgeCls = getCronoBadgeClass(c.situacao);
             const gcalBtns = (c.gcal_links || []).map((g) => `
               <a class="btn btn-gcal" href="${escapeHtml(g.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(g.label)}</a>
             `).join("");
             return `
-            <tr class="${isRetif ? "is-retificado" : ""} ${isHoje ? "is-hoje" : ""}">
-              <td><strong>${escapeHtml(c.evento)}</strong></td>
+            <tr class="${isRetif ? "is-retificado" : ""} ${isHoje ? "is-hoje" : ""} ${isDiaProva ? "is-dia-prova" : ""}">
+              <td><strong>${escapeHtml(c.evento)}</strong>${isDiaProva ? ` <span class="prova-tag">🎯 Dia de Prova</span>` : ""}</td>
               <td><code>${escapeHtml(c.data_inicio || "-")}</code></td>
               <td><code>${escapeHtml(c.data_fim || "-")}</code></td>
               <td><span class="crono-status-badge ${badgeCls}">${escapeHtml(c.situacao_emoji || c.situacao || "-")}</span></td>
@@ -476,17 +488,25 @@ function renderVerticalizado(verticalizado, m) {
           </tr>
         </thead>
         <tbody>
-          ${filtered.length ? filtered.map((t) => `
+          ${filtered.length ? filtered.map((t) => {
+            const topicoTxt = String(t.topico || "").trim();
+            const subTxt = String(t.subtopico || "").trim();
+            const showSub = subTxt && subTxt !== topicoTxt;
+            const topicHtml = showSub
+              ? `<div class="vert-parent">${escapeHtml(topicoTxt)}</div><div class="vert-sub">↳ ${escapeHtml(subTxt)}</div>`
+              : `<span>${escapeHtml(topicoTxt)}</span>`;
+            return `
             <tr>
               <td><span class="disc-badge" style="${getDisciplinaStyle(t.disciplina)}">${escapeHtml(t.disciplina || "Geral")}</span></td>
-              <td>${escapeHtml(t.topico)}</td>
+              <td>${topicHtml}</td>
               ${["teoria_concluida", "resumo_concluido", "questoes_feitas", "revisao_1", "revisao_2"].map((field) => `
                 <td style="text-align:center;">
                   <input type="checkbox" class="vert-chk" data-item-id="${t.id}" data-field="${field}" ${t[field] ? "checked" : ""} />
                 </td>
               `).join("")}
             </tr>
-          `).join("") : `<tr><td colspan="7" class="muted">Nenhum tópico no edital verticalizado.</td></tr>`}
+          `;
+          }).join("") : `<tr><td colspan="7" class="muted">Nenhum tópico no edital verticalizado.</td></tr>`}
         </tbody>
       </table>
     </div>

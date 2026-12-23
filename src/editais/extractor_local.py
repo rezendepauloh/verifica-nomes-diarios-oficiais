@@ -46,12 +46,13 @@ def parse_date_smart(val: str) -> Tuple[str, str, str]:
     if m_range:
         inicio_raw, fim_raw = m_range.groups()
         parts_fim = fim_raw.split('/')
-        ano = parts_fim[2]
-        if len(ano) == 2:
-            ano = "20" + ano
+        ano_fim = parts_fim[2]
+        if len(ano_fim) == 2:
+            ano_fim = "20" + ano_fim
         mes_fim = f"{int(parts_fim[1]):02d}"
         dia_fim = f"{int(parts_fim[0]):02d}"
 
+        ano_ini = ano_fim
         if '/' in inicio_raw:
             p_ini = inicio_raw.split('/')
             dia_ini = f"{int(p_ini[0]):02d}"
@@ -60,13 +61,12 @@ def parse_date_smart(val: str) -> Tuple[str, str, str]:
                 ano_ini = p_ini[2]
                 if len(ano_ini) == 2:
                     ano_ini = "20" + ano_ini
-                ano = ano_ini
         else:
             dia_ini = f"{int(inicio_raw):02d}"
             mes_ini = mes_fim
 
-        dt_inicio = f"{dia_ini}/{mes_ini}/{ano}"
-        dt_fim = f"{dia_fim}/{mes_fim}/{ano}"
+        dt_inicio = f"{dia_ini}/{mes_ini}/{ano_ini}"
+        dt_fim = f"{dia_fim}/{mes_fim}/{ano_fim}"
         return dt_inicio, dt_fim, f"{dt_inicio} a {dt_fim}"
 
     # 2. Data numérica única DD/MM/YYYY
@@ -167,6 +167,18 @@ def extract_cronograma_from_tables(tables: List[List[List[str]]]) -> List[Dict[s
             evento_raw = str(row[event_col] or "").strip().replace("\n", " ")
             data_raw = str(row[date_col] or "").strip().replace("\n", " ")
 
+            # Fallback para tabelas com células mescladas (ex.: FGV), onde as colunas de dados
+            # ficam deslocadas em relação ao cabeçalho e preenchidas com None no meio.
+            if not evento_raw or not data_raw:
+                non_empty = [str(c).strip().replace("\n", " ") for c in row if c and str(c).strip()]
+                if len(non_empty) >= 2:
+                    if REGEX_DATA_NUMERICA.search(non_empty[-1]) or REGEX_PERIODO.search(non_empty[-1]):
+                        evento_raw = non_empty[0]
+                        data_raw = non_empty[-1]
+                    elif REGEX_DATA_NUMERICA.search(non_empty[1]) or REGEX_PERIODO.search(non_empty[1]):
+                        evento_raw = non_empty[0]
+                        data_raw = non_empty[1]
+
             if not evento_raw or not data_raw:
                 continue
 
@@ -243,6 +255,15 @@ def discover_cargos_in_pdf(pdf_path: str) -> List[str]:
                     seen.add(c_clean.upper())
                     cargos.append(c_clean)
 
+        # FGV: cargo em linha própria imediatamente antes de 'MÓDULO I – CONHECIMENTOS BÁSICOS'
+        m3 = re.findall(r'([^\n]{3,100})\n\s*M[ÓO]DULO\s+I\s*[–-]\s*CONHECIMENTOS\s+B[ÁA]SICOS', txt, re.IGNORECASE)
+        for c in m3:
+            c_clean = c.strip(" :.-–")
+            if len(c_clean) > 3 and c_clean.upper() not in seen and not c_clean.upper().startswith("ANEXO"):
+                if not any(k in c_clean.upper() for k in ["EDITAL", "MINISTÉRIO", "SECRETARIA"]):
+                    seen.add(c_clean.upper())
+                    cargos.append(c_clean)
+
     return cargos
 
 
@@ -304,13 +325,127 @@ def parse_numbered_topics_block(disciplina: str, block_text: str) -> List[Dict[s
     return items
 
 
+def _extract_fgv_verticalizado(content_area: str, cargo_filtro: str = "") -> List[Dict[str, Any]]:
+    """Extrai conteúdo programático no padrão FGV (MÓDULO I/II + 'Disciplina: 1. Tópico...')."""
+    # Isola o bloco do cargo quando houver múltiplos cargos separados por 'MÓDULO I – CONHECIMENTOS BÁSICOS'
+    modulo_i_matches = list(re.finditer(r'(?im)^([^\n]{3,100})\n\s*M[ÓO]DULO\s+I\s*[–-]\s*CONHECIMENTOS\s+B[ÁA]SICOS', content_area))
+    target_content = content_area
+    if modulo_i_matches:
+        chosen_idx = 0
+        if cargo_filtro:
+            cf_up = cargo_filtro.upper()
+            for idx, m in enumerate(modulo_i_matches):
+                if cf_up in m.group(1).upper():
+                    chosen_idx = idx
+                    break
+        start_c = modulo_i_matches[chosen_idx].start()
+        end_c = modulo_i_matches[chosen_idx + 1].start() if chosen_idx + 1 < len(modulo_i_matches) else len(content_area)
+        target_content = content_area[start_c:end_c]
+
+    # Remove linhas de cabeçalho de página e títulos de módulo
+    cleaned_lines = []
+    for line in target_content.splitlines():
+        ls = line.strip()
+        if not ls:
+            continue
+        if re.match(r'^(M[ÓO]DULO\s+[IVX]+|ANEXO\s+[IVX]+|MINIST[ÉE]RIO DA|ESPECIAL DA|EDITAL\s*[–-])', ls, re.IGNORECASE):
+            continue
+        cleaned_lines.append(ls)
+    cleaned_text = "\n".join(cleaned_lines)
+
+    # Identifica disciplinas no formato 'Nome da Disciplina: 1. ...' (no início de linha)
+    disc_pattern = re.compile(
+        r'(?:^|\n)([A-ZÁÉÍÓÚÂÊÔÃÕÇ][^\n:]{2,70}):\s*(?=1\.\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ])'
+    )
+    matches = list(disc_pattern.finditer(cleaned_text))
+    if not matches:
+        return []
+
+    verticalizado: List[Dict[str, Any]] = []
+    seen = set()
+    for idx, m in enumerate(matches):
+        disc_name = re.sub(r'\s+', ' ', m.group(1)).strip(" -–:")
+        body_start = m.end()
+        body_end = matches[idx + 1].start() if idx + 1 < len(matches) else len(cleaned_text)
+        body = cleaned_text[body_start:body_end].strip()
+
+        # Normaliza '1. Tópico' -> '1 Tópico' para compatibilidade com parse_numbered_topics_block
+        body_norm = re.sub(r'(?:^|\s+)(\d+(?:\.\d+)*)\.\s+', r' \1 ', body).strip()
+        items = parse_numbered_topics_block(disc_name, body_norm)
+        for it in items:
+            chave = f"{it['disciplina'].lower()}:{it['topico'].lower()}:{it['subtopico'].lower()}"
+            if chave not in seen and len(it["topico"]) > 2:
+                seen.add(chave)
+                verticalizado.append(it)
+
+    return verticalizado
+
+
+def strip_repeated_headers_footers(pages: List[Dict[str, Any]], edge_lines: int = 4) -> List[str]:
+    """
+    Remove genericamente cabeçalhos e rodapés repetidos entre páginas do PDF.
+    Normaliza números para detectar padrões como 'Página 39 de 57' ou códigos de
+    assinatura digital que variam apenas no número da página.
+    """
+    if not pages:
+        return []
+    if len(pages) < 3:
+        return [p["text"] for p in pages if p.get("text")]
+
+    def _norm(line: str) -> str:
+        s = re.sub(r'\d+', '#', line.strip().lower())
+        return re.sub(r'\s+', ' ', s)
+
+    from collections import Counter
+    page_counts: Counter = Counter()
+    split_pages: List[List[str]] = []
+
+    for p in pages:
+        txt = p.get("text") or ""
+        lines = txt.splitlines()
+        split_pages.append(lines)
+        non_empty = [ln for ln in lines if ln.strip()]
+        edge_candidates = set()
+        for ln in non_empty[:edge_lines] + non_empty[-edge_lines:]:
+            norm_ln = _norm(ln)
+            if len(norm_ln) >= 3:
+                edge_candidates.add(norm_ln)
+        for cand in edge_candidates:
+            page_counts[cand] += 1
+
+    threshold = max(3, int(len(pages) * 0.4))
+    repeated = {cand for cand, count in page_counts.items() if count >= threshold}
+
+    cleaned_pages: List[str] = []
+    for lines in split_pages:
+        if not lines:
+            continue
+        kept = []
+        total = len(lines)
+        for idx, ln in enumerate(lines):
+            is_edge = idx < edge_lines or idx >= total - edge_lines
+            if is_edge and _norm(ln) in repeated:
+                continue
+            kept.append(ln)
+        cleaned_pages.append("\n".join(kept))
+
+    return cleaned_pages
+
+
 def extract_verticalizado_local(pdf_path: str, cargo_filtro: str = "") -> List[Dict[str, Any]]:
     """Extrai o conteúdo programático do edital com alta precisão."""
     pages = extract_full_text_by_pages(pdf_path)
-    full_text = "\n".join([p["text"] for p in pages if p["text"]])
+    full_text = "\n".join(strip_repeated_headers_footers(pages))
 
     start_pos = -1
-    for trigger in ["15 DOS OBJETOS DE AVALIAÇÃO", "DOS OBJETOS DE AVALIAÇÃO", "ANEXO V - CONTEÚDO PROGRAMÁTICO", "CONTEÚDO PROGRAMÁTICO"]:
+    for trigger in [
+        "15 DOS OBJETOS DE AVALIAÇÃO",
+        "DOS OBJETOS DE AVALIAÇÃO",
+        "ANEXO I – CONTEÚDO PROGRAMÁTICO",
+        "ANEXO I - CONTEÚDO PROGRAMÁTICO",
+        "ANEXO V - CONTEÚDO PROGRAMÁTICO",
+        "CONTEÚDO PROGRAMÁTICO",
+    ]:
         pos = full_text.find(trigger)
         if pos != -1:
             start_pos = pos
@@ -321,7 +456,7 @@ def extract_verticalizado_local(pdf_path: str, cargo_filtro: str = "") -> List[D
 
     content_area = full_text[start_pos:]
 
-    for end_trigger in ["ANEXO VI", "ANEXO VII", "MODELO DE LAUDO", "MODELO DE DECLARAÇÃO"]:
+    for end_trigger in ["ANEXO II –", "ANEXO II -", "ANEXO VI", "ANEXO VII", "MODELO DE LAUDO", "MODELO DE DECLARAÇÃO"]:
         end_pos = content_area.find(end_trigger)
         if end_pos != -1:
             content_area = content_area[:end_pos]
@@ -331,6 +466,13 @@ def extract_verticalizado_local(pdf_path: str, cargo_filtro: str = "") -> List[D
     seen = set()
 
     is_cebraspe = "15.2.2 CONHECIMENTOS BÁSICOS" in content_area or "CARGO 1:" in content_area
+    is_fgv = bool(
+        not is_cebraspe
+        and re.search(r'M[ÓO]DULO\s+I\s*[–-]\s*CONHECIMENTOS\s+B[ÁA]SICOS', content_area, re.IGNORECASE)
+    )
+
+    if is_fgv:
+        return _extract_fgv_verticalizado(content_area, cargo_filtro=cargo_filtro)
 
     if is_cebraspe:
         cargo_target = "CARGO 1:"

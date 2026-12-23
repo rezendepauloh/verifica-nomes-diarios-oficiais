@@ -140,18 +140,17 @@ async def create_edital(
     extracted_crono = 0
     extracted_vert = 0
     try:
-        pages_text = extract_full_text_by_pages(str(dest_path))
-        full_text = "\n".join(pages_text) if isinstance(pages_text, list) else str(pages_text or "")
-        crono_items = extract_cronograma_local(full_text)
+        crono_items = extract_cronograma_local(str(dest_path))
         if crono_items:
             save_cronograma_items(edital_id, crono_items)
             extracted_crono = len(crono_items)
-        vert_items = extract_verticalizado_local(full_text, cargo=cargo.strip())
+        vert_items = extract_verticalizado_local(str(dest_path), cargo_filtro=cargo.strip())
         if vert_items:
             save_verticalizado_items(edital_id, vert_items)
             extracted_vert = len(vert_items)
-    except Exception:
-        pass
+    except Exception as exc:
+        from src.logger import logger
+        logger.exception(f"Erro na extração automática do edital ID {edital_id}: {exc}")
 
     return {
         "id": edital_id,
