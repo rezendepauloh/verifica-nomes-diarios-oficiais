@@ -146,6 +146,7 @@ function renderSidebar(mainEl, sidebarEl) {
   `;
 
   sidebarEl.querySelector("#btn-toggle-new-edital")?.addEventListener("click", () => {
+    window.dispatchEvent(new CustomEvent("vdo:close-drawer"));
     openNewEditalModal(mainEl, sidebarEl);
   });
 
@@ -197,13 +198,13 @@ function getOrCreateEditalModal() {
 function openNewEditalModal(mainEl, sidebarEl) {
   const overlay = getOrCreateEditalModal();
   overlay.innerHTML = `
-    <div class="modal-card" style="max-width:720px;" role="dialog" aria-modal="true" aria-label="Cadastrar Novo Edital">
+    <div class="modal-card modal-card-lg" role="dialog" aria-modal="true" aria-label="Cadastrar Novo Edital">
       <div class="modal-header">
         <h3>➕ Cadastrar Novo Edital (Upload PDF)</h3>
         <button class="icon-btn" id="ed-modal-close" aria-label="Fechar">✕</button>
       </div>
       <form id="form-new-edital" style="margin-top:1rem;">
-        <div class="filters-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+        <div class="form-grid-2">
           <label><span class="muted">Título do Concurso *</span><input class="input-select" name="titulo" required placeholder="Ex: TJ-MS Analista" /></label>
           <label><span class="muted">Cargo</span><input class="input-select" name="cargo" placeholder="Ex: Analista Judiciário" /></label>
           <label><span class="muted">Banca</span><input class="input-select" name="banca" placeholder="Ex: Cebraspe / FGV / FAPEC" /></label>
@@ -216,7 +217,7 @@ function openNewEditalModal(mainEl, sidebarEl) {
             </select>
           </label>
           <label><span class="muted">Arquivo PDF *</span><input class="input-select" name="file" type="file" accept="application/pdf,.pdf" required /></label>
-          <label style="grid-column: 1 / -1;"><span class="muted">Link Oficial (para robô de retificações)</span><input class="input-select" name="link_oficial" placeholder="https://..." /></label>
+          <label class="form-span-full"><span class="muted">Link Oficial (para robô de retificações)</span><input class="input-select" name="link_oficial" placeholder="https://..." /></label>
         </div>
         <div class="modal-footer">
           <button type="button" id="ed-modal-cancel" class="btn btn-ghost">Cancelar</button>
@@ -252,13 +253,13 @@ function openNewEditalModal(mainEl, sidebarEl) {
 function openEditEditalModal(edital, mainEl, sidebarEl) {
   const overlay = getOrCreateEditalModal();
   overlay.innerHTML = `
-    <div class="modal-card" style="max-width:720px;" role="dialog" aria-modal="true" aria-label="Editar Dados do Concurso">
+    <div class="modal-card modal-card-lg" role="dialog" aria-modal="true" aria-label="Editar Dados do Concurso">
       <div class="modal-header">
         <h3>✏️ Editar Dados do Concurso</h3>
         <button class="icon-btn" id="ed-modal-close" aria-label="Fechar">✕</button>
       </div>
       <form id="form-edit-edital" style="margin-top:1rem;">
-        <div class="filters-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+        <div class="form-grid-2">
           <label><span class="muted">Título do Concurso *</span><input class="input-select" name="titulo" required value="${escapeHtml(edital.titulo || "")}" /></label>
           <label><span class="muted">Cargo</span><input class="input-select" name="cargo" value="${escapeHtml(edital.cargo || "")}" /></label>
           <label><span class="muted">Banca</span><input class="input-select" name="banca" value="${escapeHtml(edital.banca || "")}" /></label>
@@ -273,9 +274,9 @@ function openEditEditalModal(edital, mainEl, sidebarEl) {
               ${["Em Andamento", "Finalizado", "Cancelado"].map((v) => `<option value="${v}" ${edital.status === v ? "selected" : ""}>${v}</option>`).join("")}
             </select>
           </label>
-          <label style="grid-column: 1 / -1;"><span class="muted">Link Oficial (Banca)</span><input class="input-select" name="link_oficial" value="${escapeHtml(edital.link_oficial || "")}" placeholder="https://..." /></label>
-          <label style="grid-column: 1 / -1;"><span class="muted">Link de Inscrição</span><input class="input-select" name="link_inscricao" value="${escapeHtml(edital.link_inscricao || "")}" placeholder="https://..." /></label>
-          <label style="grid-column: 1 / -1;"><span class="muted">Observações</span><textarea class="input-select" name="observacoes" rows="3">${escapeHtml(edital.observacoes || "")}</textarea></label>
+          <label class="form-span-full"><span class="muted">Link Oficial (Banca)</span><input class="input-select" name="link_oficial" value="${escapeHtml(edital.link_oficial || "")}" placeholder="https://..." /></label>
+          <label class="form-span-full"><span class="muted">Link de Inscrição</span><input class="input-select" name="link_inscricao" value="${escapeHtml(edital.link_inscricao || "")}" placeholder="https://..." /></label>
+          <label class="form-span-full"><span class="muted">Observações</span><textarea class="input-select" name="observacoes" rows="3">${escapeHtml(edital.observacoes || "")}</textarea></label>
         </div>
         <div class="modal-footer">
           <button type="button" id="ed-modal-cancel" class="btn btn-ghost">Cancelar</button>
@@ -349,14 +350,14 @@ function renderMain(mainEl, sidebarEl) {
 
   html += `
     <section class="card">
-      <div class="actions-row" style="justify-content:space-between; margin-top:0;">
-        <div>
+      <div class="edital-card-header">
+        <div class="edital-header-info">
           <h2 style="margin:0;">${escapeHtml(edital.titulo)} <span class="badge">${escapeHtml(edital.ano)}</span></h2>
           <p class="muted" style="margin:0.25rem 0 0;">
             ${escapeHtml(edital.cargo || "Cargo não informado")} • Banca: <strong>${escapeHtml(edital.banca || "-")}</strong> • Candidato(a): <strong>${escapeHtml(edital.interessado || "Ambos")}</strong>
           </p>
         </div>
-        <div class="actions-row" style="margin:0;">
+        <div class="edital-header-actions">
           ${edital.link_oficial ? `<a class="btn btn-oficial" href="${escapeHtml(edital.link_oficial)}" target="_blank" rel="noopener noreferrer">🌐 Página Oficial ↗</a>` : ""}
           ${edital.link_inscricao ? `<a class="btn btn-inscricao" href="${escapeHtml(edital.link_inscricao)}" target="_blank" rel="noopener noreferrer">📝 Portal de Inscrição ↗</a>` : ""}
           <button id="btn-edit-edital" class="btn" title="Editar Dados do Concurso">✏️ Editar</button>
@@ -402,8 +403,8 @@ function renderCronograma(edital, cronograma) {
     <div class="actions-row">
       <a class="btn btn-primary" href="/api/editais/${edital.id}/cronograma.ics" download>📥 Exportar .ics (Google Agenda)</a>
     </div>
-    <div class="table-wrap">
-      <table class="data-table crono-table">
+    <div class="table-wrap has-cards">
+      <table class="data-table crono-table responsive-cards">
         <thead><tr><th>Atividade / Etapa</th><th>Início</th><th>Fim</th><th>Situação</th><th>Google Agenda</th></tr></thead>
         <tbody>
           ${cronograma.length ? cronograma.map((c) => {
@@ -416,14 +417,14 @@ function renderCronograma(edital, cronograma) {
             `).join("");
             return `
             <tr class="${isRetif ? "is-retificado" : ""} ${isHoje ? "is-hoje" : ""} ${isDiaProva ? "is-dia-prova" : ""}">
-              <td><strong>${escapeHtml(c.evento)}</strong>${isDiaProva ? ` <span class="prova-tag">🎯 Dia de Prova</span>` : ""}</td>
-              <td><code>${escapeHtml(c.data_inicio || "-")}</code></td>
-              <td><code>${escapeHtml(c.data_fim || "-")}</code></td>
-              <td><span class="crono-status-badge ${badgeCls}">${escapeHtml(c.situacao_emoji || c.situacao || "-")}</span></td>
-              <td><div class="gcal-cell">${gcalBtns || `<span class="muted">-</span>`}</div></td>
+              <td class="cell-card-title" data-label="Atividade / Etapa"><strong>${escapeHtml(c.evento)}</strong>${isDiaProva ? ` <span class="prova-tag">🎯 Dia de Prova</span>` : ""}</td>
+              <td data-label="Início"><code>${escapeHtml(c.data_inicio || "-")}</code></td>
+              <td data-label="Fim"><code>${escapeHtml(c.data_fim || "-")}</code></td>
+              <td data-label="Situação"><span class="crono-status-badge ${badgeCls}">${escapeHtml(c.situacao_emoji || c.situacao || "-")}</span></td>
+              <td data-label="Google Agenda"><div class="gcal-cell">${gcalBtns || `<span class="muted">-</span>`}</div></td>
             </tr>
           `;
-          }).join("") : `<tr><td colspan="5" class="muted">Nenhum evento de cronograma extraído.</td></tr>`}
+          }).join("") : `<tr><td colspan="5" class="muted cell-empty">Nenhum evento de cronograma extraído.</td></tr>`}
         </tbody>
       </table>
     </div>
@@ -453,6 +454,14 @@ function getDisciplinaStyle(disc) {
   return `color:${p.color}; background:${p.bg}; border-color:${p.border};`;
 }
 
+const VERT_FIELDS = [
+  ["teoria_concluida", "Teoria"],
+  ["resumo_concluido", "Resumo"],
+  ["questoes_feitas", "Questões"],
+  ["revisao_1", "Rev 1"],
+  ["revisao_2", "Rev 2"],
+];
+
 function renderVerticalizado(verticalizado, m) {
   const filtered = edState.filtroDisciplina === "Todas"
     ? verticalizado
@@ -474,8 +483,8 @@ function renderVerticalizado(verticalizado, m) {
       </div>
     </div>
 
-    <div class="table-wrap">
-      <table class="data-table">
+    <div class="table-wrap has-cards">
+      <table class="data-table responsive-cards vert-table">
         <thead>
           <tr>
             <th>Disciplina</th>
@@ -497,16 +506,16 @@ function renderVerticalizado(verticalizado, m) {
               : `<span>${escapeHtml(topicoTxt)}</span>`;
             return `
             <tr>
-              <td><span class="disc-badge" style="${getDisciplinaStyle(t.disciplina)}">${escapeHtml(t.disciplina || "Geral")}</span></td>
-              <td>${topicHtml}</td>
-              ${["teoria_concluida", "resumo_concluido", "questoes_feitas", "revisao_1", "revisao_2"].map((field) => `
-                <td style="text-align:center;">
-                  <input type="checkbox" class="vert-chk" data-item-id="${t.id}" data-field="${field}" ${t[field] ? "checked" : ""} />
+              <td class="cell-disc" data-label="Disciplina"><span class="disc-badge" style="${getDisciplinaStyle(t.disciplina)}">${escapeHtml(t.disciplina || "Geral")}</span></td>
+              <td class="cell-topic" data-label="Tópico">${topicHtml}</td>
+              ${VERT_FIELDS.map(([field, label]) => `
+                <td class="cell-check" data-label="${label}">
+                  <input type="checkbox" class="vert-chk" aria-label="${label}: ${escapeHtml(subTxt || topicoTxt)}" data-item-id="${t.id}" data-field="${field}" ${t[field] ? "checked" : ""} />
                 </td>
               `).join("")}
             </tr>
           `;
-          }).join("") : `<tr><td colspan="7" class="muted">Nenhum tópico no edital verticalizado.</td></tr>`}
+          }).join("") : `<tr><td colspan="7" class="muted cell-empty">Nenhum tópico no edital verticalizado.</td></tr>`}
         </tbody>
       </table>
     </div>
@@ -558,17 +567,17 @@ function renderRetificacoes(edital, documentos) {
     ` : ""}
 
     <h4 style="margin-top:1rem;">📎 Documentos já vinculados (${documentos.length})</h4>
-    <div class="table-wrap">
-      <table class="data-table">
+    <div class="table-wrap has-cards">
+      <table class="data-table responsive-cards">
         <thead><tr><th>Título</th><th>Tipo</th><th>Arquivo</th></tr></thead>
         <tbody>
           ${documentos.length ? documentos.map((doc) => `
             <tr>
-              <td><strong>${escapeHtml(doc.titulo)}</strong></td>
-              <td>${escapeHtml(doc.tipo || "-")}</td>
-              <td>${escapeHtml(doc.arquivo_nome || "-")}</td>
+              <td class="cell-card-title" data-label="Título"><strong>${escapeHtml(doc.titulo)}</strong></td>
+              <td data-label="Tipo">${escapeHtml(doc.tipo || "-")}</td>
+              <td data-label="Arquivo">${escapeHtml(doc.arquivo_nome || "-")}</td>
             </tr>
-          `).join("") : `<tr><td colspan="3" class="muted">Nenhum documento adicional vinculado.</td></tr>`}
+          `).join("") : `<tr><td colspan="3" class="muted cell-empty">Nenhum documento adicional vinculado.</td></tr>`}
         </tbody>
       </table>
     </div>
@@ -711,5 +720,7 @@ window.addEventListener("keydown", (e) => {
     edState.pdfMaximized = false;
     const container = document.getElementById("pdf-container");
     if (container) container.classList.remove("pdf-maximized");
+    const maxBtn = document.getElementById("btn-pdf-max");
+    if (maxBtn) maxBtn.textContent = "🖥️ Maximizar Janela (Tela Cheia)";
   }
 });

@@ -95,3 +95,42 @@ def test_pwa_manifest_sw_and_icon(monkeypatch):
 
         r_fav = client.get("/favicon.ico")
         assert r_fav.status_code == 200
+
+
+def test_responsive_layout_shell_and_assets(monkeypatch):
+    monkeypatch.setenv("APP_AUTH_REQUIRED", "false")
+    app = create_app(start_scheduler=False)
+    with TestClient(app) as client:
+        html = client.get("/").text
+        assert "viewport-fit=cover" in html
+        assert 'id="sidebar-backdrop"' in html
+        assert 'id="sidebar-close"' in html
+        assert 'id="bottom-nav"' in html
+
+        css = client.get("/css/app.css").text
+        assert "@media (max-width: 1024px)" in css
+        assert "@media (max-width: 640px)" in css
+        assert ".responsive-cards" in css
+        assert ".bottom-nav" in css
+        assert "100dvh" in css
+
+        app_js = client.get("/js/app.js").text
+        assert "setSidebarDrawerOpen" in app_js
+        assert "vdo:close-drawer" in app_js
+
+        dash_js = client.get("/js/views/dashboard.js").text
+        assert "responsive-cards" in dash_js
+        assert 'data-label="Nome"' in dash_js
+
+        editais_js = client.get("/js/views/editais.js").text
+        assert "responsive-cards" in editais_js
+        assert "form-grid-2" in editais_js
+        assert "grid-template-columns:" not in editais_js
+
+        cfg_js = client.get("/js/views/configuracoes.js").text
+        assert "responsive-cards" in cfg_js
+        assert "form-grid-2" in cfg_js
+        assert "grid-template-columns:" not in cfg_js
+
+        sw_js = client.get("/sw.js").text
+        assert 'vdo-static-v19' in sw_js
