@@ -11,9 +11,11 @@ from pathlib import Path
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from starlette.middleware.gzip import DEFAULT_EXCLUDED_CONTENT_TYPES
 
 from src.api.auth import (
     clear_session_cookies,
@@ -60,6 +62,15 @@ def create_app(start_scheduler: bool = True) -> FastAPI:
         docs_url="/api/docs",
         redoc_url=None,
         lifespan=lifespan,
+    )
+
+    # Registra GZip antes do BaseHTTPMiddleware de headers para preservar Content-Length
+    # e garantir que respostas pequenas (< 1 KB, ex.: /api/health) não sejam comprimidas.
+    application.add_middleware(
+        GZipMiddleware,
+        minimum_size=1000,
+        compresslevel=6,
+        exclude_content_types=DEFAULT_EXCLUDED_CONTENT_TYPES + ("application/pdf",),
     )
 
     @application.middleware("http")
