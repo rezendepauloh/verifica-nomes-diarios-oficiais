@@ -134,3 +134,43 @@ def test_responsive_layout_shell_and_assets(monkeypatch):
 
         sw_js = client.get("/sw.js").text
         assert 'vdo-static-v19' in sw_js
+
+
+def test_gzip_compression_and_exclusions(monkeypatch):
+    from fastapi.responses import Response
+
+    monkeypatch.setenv("APP_AUTH_REQUIRED", "false")
+    app = create_app(start_scheduler=False)
+
+    @app.get("/api/_test-pdf-payload")
+    def _test_pdf_payload():
+        return Response(content=b"%PDF-1.4\n" + b"0" * 4096, media_type="application/pdf")
+
+    with TestClient(app) as client:
+        # Assets estáticos grandes (> 1 KB) devem vir comprimidos com gzip quando suportado
+        r_css = client.get("/css/app.css", headers={"Accept-Encoding": "gzip"})
+        assert r_css.status_code == 200
+        assert r_css.headers.get("content-encoding") == "gzip"
+        assert "Accept-Encoding" in r_css.headers.get("vary", "")
+        assert r_css.headers.get("X-Content-Type-Options") == "nosniff"
+        assert r_css.headers.get("X-Frame-Options") == "SAMEORIGIN"
+        assert "--bg-base" in r_css.text
+
+        r_js = client.get("/js/views/editais.js", headers={"Accept-Encoding": "gzip"})
+        assert r_js.status_code == 200
+        assert r_js.headers.get("content-encoding") == "gzip"
+
+        # Sem Accept-Encoding: gzip -> resposta sem compressão
+        r_plain = client.get("/css/app.css", headers={"Accept-Encoding": "identity"})
+        assert r_plain.status_code == 200
+        assert r_plain.headers.get("content-encoding") is None
+
+        # Respostas pequenas (< 1000 bytes), como /api/health, não devem ser comprimidas
+        r_health = client.get("/api/health", headers={"Accept-Encoding": "gzip"})
+        assert r_health.status_code == 200
+        assert r_health.headers.get("content-encoding") is None
+
+        # PDFs já são comprimidos internamente e devem ser excluídos do gzip
+        r_pdf = client.get("/api/_test-pdf-payload", headers={"Accept-Encoding": "gzip"})
+        assert r_pdf.status_code == 200
+        assert r_pdf.headers.get("content-encoding") is None
