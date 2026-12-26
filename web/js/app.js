@@ -61,6 +61,8 @@ const els = {
   clock: document.getElementById("clock"),
   netStatus: document.getElementById("net-status"),
   sidebar: document.getElementById("sidebar"),
+  sidebarBackdrop: document.getElementById("sidebar-backdrop"),
+  sidebarClose: document.getElementById("sidebar-close"),
   sidebarContent: document.getElementById("sidebar-content"),
   sidebarToggle: document.getElementById("sidebar-toggle"),
   mainContent: document.getElementById("main-content"),
@@ -68,6 +70,29 @@ const els = {
   menuPanel: document.getElementById("menu-dropdown-panel"),
   navTabs: document.querySelectorAll(".nav-tab"),
 };
+
+const drawerMediaQuery = window.matchMedia("(max-width: 1024px)");
+
+function isDrawerViewport() {
+  return drawerMediaQuery.matches;
+}
+
+function setSidebarDrawerOpen(open) {
+  const shouldOpen = Boolean(open && isDrawerViewport());
+  els.sidebar?.classList.toggle("drawer-open", shouldOpen);
+  els.sidebarBackdrop?.classList.toggle("visible", shouldOpen);
+  els.sidebarBackdrop?.setAttribute("aria-hidden", String(!shouldOpen));
+  document.body.classList.toggle("drawer-open", shouldOpen);
+  if (isDrawerViewport()) {
+    els.sidebarToggle?.setAttribute("aria-expanded", String(shouldOpen));
+  } else {
+    els.sidebarToggle?.setAttribute("aria-expanded", String(!els.sidebar?.classList.contains("collapsed")));
+  }
+}
+
+function closeDrawer() {
+  setSidebarDrawerOpen(false);
+}
 
 function updateClock() {
   const now = new Date();
@@ -125,6 +150,10 @@ async function renderActiveTab(subtabOverride = null) {
 
   els.navTabs.forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.tab === state.activeTab);
+    if (btn.classList.contains("bottom-nav-btn")) {
+      if (btn.dataset.tab === state.activeTab) btn.setAttribute("aria-current", "page");
+      else btn.removeAttribute("aria-current");
+    }
   });
 
   const subtab = subtabOverride ?? state.initialSubtab;
@@ -161,6 +190,7 @@ async function bootstrap() {
     els.authGate.classList.add("hidden");
     els.appShell.classList.remove("hidden");
     els.logoutBtn.classList.toggle("hidden", !state.authRequired);
+    setSidebarDrawerOpen(false);
     syncUrlParams(state.activeTab, state.initialSubtab, true);
     await renderActiveTab();
   } catch (err) {
@@ -195,7 +225,20 @@ els.logoutBtn?.addEventListener("click", async () => {
 });
 
 els.sidebarToggle?.addEventListener("click", () => {
-  els.sidebar.classList.toggle("collapsed");
+  if (isDrawerViewport()) {
+    const willOpen = !els.sidebar?.classList.contains("drawer-open");
+    setSidebarDrawerOpen(willOpen);
+  } else {
+    els.sidebar?.classList.toggle("collapsed");
+    els.sidebarToggle?.setAttribute("aria-expanded", String(!els.sidebar?.classList.contains("collapsed")));
+  }
+});
+
+els.sidebarClose?.addEventListener("click", closeDrawer);
+els.sidebarBackdrop?.addEventListener("click", closeDrawer);
+
+drawerMediaQuery.addEventListener("change", () => {
+  setSidebarDrawerOpen(false);
 });
 
 els.menuBtn?.addEventListener("click", (e) => {
@@ -212,13 +255,17 @@ document.addEventListener("click", (e) => {
 });
 
 window.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") closeMenu();
+  if (e.key === "Escape") {
+    closeMenu();
+    closeDrawer();
+  }
 });
 
 els.navTabs.forEach((btn) => {
   btn.addEventListener("click", () => {
     state.activeTab = btn.dataset.tab;
     closeMenu();
+    closeDrawer();
     syncUrlParams(state.activeTab, null, false);
     renderActiveTab(null);
   });
@@ -227,9 +274,11 @@ els.navTabs.forEach((btn) => {
 window.addEventListener("popstate", () => {
   const route = readUrlRoute();
   state.activeTab = route.tab;
+  closeDrawer();
   renderActiveTab(route.subtab);
 });
 
+window.addEventListener("vdo:close-drawer", closeDrawer);
 window.addEventListener("online", syncPendingIfOnline);
 window.addEventListener("offline", updateNetworkStatus);
 window.addEventListener("vdo:queue-changed", updateNetworkStatus);

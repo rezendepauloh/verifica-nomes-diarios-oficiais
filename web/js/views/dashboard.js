@@ -135,9 +135,9 @@ function openOccurrenceModal(item, rerender) {
   const close = () => overlay.classList.add("hidden");
   overlay.querySelector("#occ-modal-close").addEventListener("click", close);
   overlay.querySelector("#occ-modal-cancel").addEventListener("click", close);
-  overlay.addEventListener("click", (e) => {
+  overlay.onclick = (e) => {
     if (e.target === overlay) close();
-  });
+  };
 
   overlay.querySelector("#occ-modal-toggle-status").addEventListener("click", async () => {
     try {
@@ -424,8 +424,8 @@ function renderMain(mainEl, sidebarEl, rerender) {
         </div>
 
         ${pageItems.length ? `
-          <div class="table-wrap">
-            <table class="data-table">
+          <div class="table-wrap has-cards">
+            <table class="data-table responsive-cards">
               <thead>
                 <tr>
                   <th>Nome</th>
@@ -438,11 +438,11 @@ function renderMain(mainEl, sidebarEl, rerender) {
               <tbody>
                 ${pageItems.map((item) => `
                   <tr class="clickable-row" data-occ-id="${item.id}">
-                    <td><strong>${escapeHtml(item.nome)}</strong></td>
-                    <td>${escapeHtml(item.fonte)}</td>
-                    <td>${escapeHtml(item.data_busca)}</td>
-                    <td><span class="pill ${item.status === "Pendente" ? "pill-warn" : "pill-ok"}">${escapeHtml(item.status)}</span></td>
-                    <td>${item.link_highlight ? `<a href="${escapeHtml(item.link_highlight)}" target="_blank" rel="noopener noreferrer" class="table-link">Abrir ↗</a>` : "-"}</td>
+                    <td class="cell-card-title" data-label="Nome"><strong>${escapeHtml(item.nome)}</strong></td>
+                    <td data-label="Fonte">${escapeHtml(item.fonte)}</td>
+                    <td data-label="Data">${escapeHtml(item.data_busca)}</td>
+                    <td data-label="Status"><span class="pill ${item.status === "Pendente" ? "pill-warn" : "pill-ok"}">${escapeHtml(item.status)}</span></td>
+                    <td data-label="Link">${item.link_highlight ? `<a href="${escapeHtml(item.link_highlight)}" target="_blank" rel="noopener noreferrer" class="table-link">Abrir ↗</a>` : "-"}</td>
                   </tr>
                 `).join("")}
               </tbody>

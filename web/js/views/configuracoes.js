@@ -49,13 +49,13 @@ function getOrCreateConfigModal() {
 function openNameModal(editing, refresh) {
   const overlay = getOrCreateConfigModal();
   overlay.innerHTML = `
-    <div class="modal-card" style="max-width:640px;" role="dialog" aria-modal="true" aria-label="Gestão de Nome Monitorado">
+    <div class="modal-card modal-card-md" role="dialog" aria-modal="true" aria-label="Gestão de Nome Monitorado">
       <div class="modal-header">
         <h3>${editing ? `✏️ Editar Nome: ${escapeHtml(editing.name)}` : "➕ Novo Nome Monitorado"}</h3>
         <button class="icon-btn" id="cfg-modal-close" aria-label="Fechar">✕</button>
       </div>
       <form id="form-modal-name" style="margin-top:1rem;">
-        <div class="filters-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+        <div class="form-grid-2">
           <label><span class="muted">Nome Completo *</span><input class="input-select" name="name" required value="${escapeHtml(editing?.name || "")}" placeholder="Ex: Nome Completo" /></label>
           <label><span class="muted">WhatsApp (com DDD)</span><input class="input-select" name="phone" value="${escapeHtml(editing?.phone || "")}" placeholder="(67) 99999-0000" /></label>
           <label><span class="muted">API Key CallMeBot ${editing?.has_apikey ? "(configurada)" : ""}</span><input class="input-select" name="apikey" type="password" placeholder="${editing?.has_apikey ? "Deixe vazio para manter" : "Ex: 1234567"}" /></label>
@@ -127,16 +127,16 @@ function openNameModal(editing, refresh) {
 function openSourceModal(editing, refresh) {
   const overlay = getOrCreateConfigModal();
   overlay.innerHTML = `
-    <div class="modal-card" style="max-width:680px;" role="dialog" aria-modal="true" aria-label="Gestão de Fonte Oficial">
+    <div class="modal-card modal-card-md" role="dialog" aria-modal="true" aria-label="Gestão de Fonte Oficial">
       <div class="modal-header">
         <h3>${editing ? `✏️ Editar Fonte: ${escapeHtml(editing.name)}` : "➕ Nova Fonte Oficial"}</h3>
         <button class="icon-btn" id="cfg-modal-close" aria-label="Fechar">✕</button>
       </div>
       <form id="form-modal-source" style="margin-top:1rem;">
-        <div class="filters-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+        <div class="form-grid-2">
           <label><span class="muted">Slug *</span><input class="input-select" name="slug" required value="${escapeHtml(editing?.slug || "")}" placeholder="dom_cg" /></label>
           <label><span class="muted">Nome *</span><input class="input-select" name="name" required value="${escapeHtml(editing?.name || "")}" placeholder="DOM-CG" /></label>
-          <label style="grid-column: 1 / -1;"><span class="muted">URL *</span><input class="input-select" name="url" required value="${escapeHtml(editing?.url || "")}" placeholder="https://..." /></label>
+          <label class="form-span-full"><span class="muted">URL *</span><input class="input-select" name="url" required value="${escapeHtml(editing?.url || "")}" placeholder="https://..." /></label>
           <label><span class="muted">Status</span>
             <select class="input-select" name="active">
               <option value="true" ${!editing || editing.active ? "selected" : ""}>Ativa</option>
@@ -255,25 +255,25 @@ function renderConfig(mainEl, sidebarEl) {
 
 function renderNamesSubtab(names) {
   return `
-    <div class="actions-row" style="justify-content:space-between; margin-top:0;">
+    <div class="actions-row actions-row-between">
       <h3 style="margin:0;">👥 Nomes Monitorados</h3>
       <button id="btn-new-name" class="btn btn-primary">➕ Novo Nome</button>
     </div>
 
-    <div class="table-wrap">
-      <table class="data-table">
+    <div class="table-wrap has-cards">
+      <table class="data-table responsive-cards">
         <thead><tr><th>Nome</th><th>Telefone</th><th>CallMeBot</th><th>Status</th><th>Ações</th></tr></thead>
         <tbody>
           ${names.map((n) => `
             <tr>
-              <td><strong>${escapeHtml(n.name)}</strong></td>
-              <td>${escapeHtml(n.phone || "-")}</td>
-              <td>${n.has_apikey ? "✓ Configurada" : "—"}</td>
-              <td><span class="pill ${n.active ? "pill-ok" : "pill-warn"}">${n.active ? "Ativo" : "Inativo"}</span></td>
-              <td>
-                <div class="actions-row" style="margin:0;">
+              <td class="cell-card-title" data-label="Nome"><strong>${escapeHtml(n.name)}</strong></td>
+              <td data-label="Telefone">${escapeHtml(n.phone || "-")}</td>
+              <td data-label="CallMeBot">${n.has_apikey ? "✓ Configurada" : "—"}</td>
+              <td data-label="Status"><span class="pill ${n.active ? "pill-ok" : "pill-warn"}">${n.active ? "Ativo" : "Inativo"}</span></td>
+              <td class="cell-card-actions" data-label="Ações">
+                <div class="actions-row actions-row-tight">
                   <button class="btn" data-edit-name="${n.id}">✏️ Editar</button>
-                  <button class="btn btn-ghost" data-del-name="${n.id}" title="Excluir">🗑️</button>
+                  <button class="btn btn-ghost" data-del-name="${n.id}" title="Excluir" aria-label="Excluir">🗑️</button>
                 </div>
               </td>
             </tr>
@@ -286,25 +286,25 @@ function renderNamesSubtab(names) {
 
 function renderSourcesSubtab(sources) {
   return `
-    <div class="actions-row" style="justify-content:space-between; margin-top:0;">
+    <div class="actions-row actions-row-between">
       <h3 style="margin:0;">🌐 Fontes &amp; Diários Oficiais</h3>
       <button id="btn-new-source" class="btn btn-primary">➕ Nova Fonte</button>
     </div>
 
-    <div class="table-wrap">
-      <table class="data-table">
+    <div class="table-wrap has-cards">
+      <table class="data-table responsive-cards">
         <thead><tr><th>Nome</th><th>Slug</th><th>Scraper</th><th>Status</th><th>Ações</th></tr></thead>
         <tbody>
           ${sources.map((s) => `
             <tr>
-              <td><strong>${escapeHtml(s.name)}</strong></td>
-              <td><code>${escapeHtml(s.slug)}</code></td>
-              <td>${s.implemented ? "✓ Ativo" : "❌ Sem Scraper"}</td>
-              <td><span class="pill ${s.active ? "pill-ok" : "pill-warn"}">${s.active ? "Ativa" : "Inativa"}</span></td>
-              <td>
-                <div class="actions-row" style="margin:0;">
+              <td class="cell-card-title" data-label="Nome"><strong>${escapeHtml(s.name)}</strong></td>
+              <td data-label="Slug"><code>${escapeHtml(s.slug)}</code></td>
+              <td data-label="Scraper">${s.implemented ? "✓ Ativo" : "❌ Sem Scraper"}</td>
+              <td data-label="Status"><span class="pill ${s.active ? "pill-ok" : "pill-warn"}">${s.active ? "Ativa" : "Inativa"}</span></td>
+              <td class="cell-card-actions" data-label="Ações">
+                <div class="actions-row actions-row-tight">
                   <button class="btn" data-edit-source="${s.id}">✏️ Editar</button>
-                  <button class="btn btn-ghost" data-del-source="${s.id}" title="Excluir">🗑️</button>
+                  <button class="btn btn-ghost" data-del-source="${s.id}" title="Excluir" aria-label="Excluir">🗑️</button>
                 </div>
               </td>
             </tr>
@@ -405,8 +405,9 @@ function renderScheduleSubtab(sched, history) {
       <h4 style="margin:0;">📜 Histórico de Execuções do Agendador (Cron)</h4>
       <button id="btn-refresh-history" class="btn">🔄 Atualizar Histórico</button>
     </div>
+    <p class="table-wrap-scroll-hint">↔ Deslize horizontalmente para ver todas as colunas.</p>
     <div class="table-wrap">
-      <table class="data-table">
+      <table class="data-table history-table">
         <thead><tr><th>Horário</th><th>Tipo de Disparo</th><th>Novos Registros</th><th>Status</th><th>Detalhes da Execução</th></tr></thead>
         <tbody>
           ${histSlice.length ? histSlice.map((h) => `
@@ -492,8 +493,9 @@ function renderAlertsSubtab(alerts) {
       <button id="btn-refresh-alerts" class="btn">🔄 Atualizar Registros</button>
     </div>
 
+    <p class="table-wrap-scroll-hint">↔ Deslize horizontalmente para ver todas as colunas.</p>
     <div class="table-wrap">
-      <table class="data-table">
+      <table class="data-table history-table">
         <thead>
           <tr>
             <th>Horário do Envio</th>
@@ -545,7 +547,7 @@ function renderBackupSubtab(d) {
       <p class="muted" style="margin:0;">Ferramentas de sincronização com o arquivo <code>.env</code> e persistência do banco relacional.</p>
     </div>
 
-    <div class="sched-grid" style="grid-template-columns: 1fr 1fr;">
+    <div class="sched-grid sched-grid-equal">
       <div class="sched-box">
         <h4 style="margin:0 0 0.5rem;">🔄 Reimportar Definições do <code>.env</code></h4>
         <p class="muted" style="margin:0 0 1rem;">Recarrega os nomes de <code>MONITOR_NAMES</code> e as URLs padrões existentes no arquivo <code>.env</code> para o banco SQLite.</p>
@@ -555,7 +557,7 @@ function renderBackupSubtab(d) {
       <div class="sched-box">
         <h4 style="margin:0 0 0.5rem;">📊 Status da Persistência</h4>
         <p class="muted" style="margin:0 0 1rem;">Banco de dados SQLite ativo: <code>data/results.db</code>.</p>
-        <div class="metrics-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom:0;">
+        <div class="metrics-grid-2">
           <div class="metric-card" style="border-top-color:#3b82f6">
             <span class="metric-label">TOTAL DE NOMES CADASTRADOS</span>
             <strong class="metric-value">${totalNames.toLocaleString("pt-BR")}</strong>

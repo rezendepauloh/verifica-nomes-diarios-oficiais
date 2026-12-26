@@ -4,7 +4,7 @@
  * - Network-first com fallback para cache em endpoints GET da API
  */
 
-const CACHE_STATIC = "vdo-static-v17";
+const CACHE_STATIC = "vdo-static-v19";
 const CACHE_API = "vdo-api-v2";
 const CACHE_PDF = "vdo-pdf-v2";
 
